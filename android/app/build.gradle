@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+android {
+    namespace 'com.evidtech.founderlinks'
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+
+    defaultConfig {
+        applicationId 'com.evidtech.founderlinks'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('studioAssets'))
+}
+
+def studioAssets = tasks.register('stageStudio', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'studio.css', 'app.js', 'privacy.html'
+    }
+    into(layout.buildDirectory.dir('studioAssets'))
+}
+tasks.named('preBuild').configure { dependsOn(studioAssets) }

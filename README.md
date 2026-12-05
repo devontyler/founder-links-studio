@@ -1,12 +1,28 @@
 # Founder Links Studio
 
-A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Edit a profile, organize links into sections, preview the page, and download a single HTML file to host on your own infrastructure.
+A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Build a digital résumé with a short bio and sections for work, projects, and profiles. Preview the page and download a single HTML file to host on your own infrastructure.
 
 ## Start
 
 Open `index.html` in a modern browser. No build step, account, server, external libraries, or tracking is required. Add links using full `https://` or `http://` URLs, `mailto:` addresses, or `tel:` numbers. Export your data as JSON to keep a backup or move between devices; import it to resume editing. Download the HTML page and upload it to any static web host.
 
-The editor stores drafts in your browser's local storage. Browser storage may be cleared or unavailable, so export a backup. Pages with empty or unsupported URLs show those cards as inactive. Preview links are disabled in the sandbox; links work in the exported file. The sample URLs and identity are placeholders.
+The editor stores drafts in your browser's local storage. Browser storage may be cleared or unavailable, so export a backup. Preview cards are read-only; links work in the exported file. New users start with a blank draft. Choose **Load example** to try a sample, or **Start blank** to clear the page while keeping your display settings. Links with invalid or empty URLs are omitted from the downloaded page.
+
+## Build a digital résumé
+
+Add a custom link or choose a preset for popular professional, creator, social, music, and messaging platforms. Each preset fills in a label, section, and symbol. Paste your own profile URL and replace the symbol with initials, a character, or an emoji if you prefer. Presets are link shortcuts and require no account connection.
+
+Mark a card **explicit** to exclude it from preview and HTML export by default. Settings let you include marked cards again. JSON backups preserve all cards and their labels, including hidden cards. The editor does not inspect or classify destinations.
+
+## Appearance and accessibility
+
+Open **Settings** to match your device theme or select light or dark, enlarge text, increase contrast, and choose a page accent. The editor remembers your preferences locally. Downloads and JSON backups carry those preferences with them, including the device setting if selected. The page substitutes a readable accent when the selected color has insufficient contrast.
+
+Use the skip link to jump to the editor. You can add, move, and remove cards with the keyboard. The editor announces those changes and keeps focus near the card you were editing.
+
+## Android
+
+The Android project bundles the same offline editor. See [Android build and testing instructions](android/README.md) for the first device build.
 
 ## Scope
 
