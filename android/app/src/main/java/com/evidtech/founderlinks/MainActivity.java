@@ -38,6 +38,7 @@ public final class MainActivity extends Activity {
     private String pendingType;
     private String pendingSharedURL;
     private boolean editorReady;
+    private ProfilePackBilling billing;
 
     @Override
     public void onCreate(Bundle state) {
@@ -47,6 +48,9 @@ public final class MainActivity extends Activity {
         }
         readShare(getIntent());
         web = new WebView(this);
+        billing = new ProfilePackBilling(this, value -> {
+            if (editorReady) web.evaluateJavascript("window.receiveBillingState && window.receiveBillingState(" + value + ")", null);
+        });
         web.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 var padding = insets.getInsets(WindowInsets.Type.systemBars()
@@ -84,7 +88,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 editorReady = isEditorURL(url);
-                if (editorReady) offerShare();
+                if (editorReady) { offerShare(); billing.emit(); billing.refresh(); }
             }
 
             @Override
@@ -99,6 +103,13 @@ public final class MainActivity extends Activity {
             @Override
             public boolean onJsPrompt(WebView view, String url, String message,
                     String payload, JsPromptResult result) {
+                if (isEditorURL(url) && "founder-links-billing".equals(message)) {
+                    if ("status".equals(payload) || "buy".equals(payload) || "restore".equals(payload)) {
+                        result.confirm("opened");
+                        web.post(() -> billing.action(payload));
+                    } else result.cancel();
+                    return true;
+                }
                 if (!isEditorURL(url) || !SAVE_PROMPT.equals(message)) {
                     result.cancel();
                     return true;
@@ -130,6 +141,19 @@ public final class MainActivity extends Activity {
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         }
         web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (billing != null && editorReady) billing.refresh();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (billing != null) billing.close();
+        if (web != null) web.destroy();
+        super.onDestroy();
     }
 
     @Override
@@ -208,6 +232,8 @@ public final class MainActivity extends Activity {
             String mime = export.getString("type");
             if (!("my-links.html".equals(name) && "text/html".equals(mime))
                     && !("founder-links-data.json".equals(name) && "application/json".equals(mime))) return false;
+            if ("text/html".equals(mime) && export.optBoolean("requiresPack", false)
+                    && !billing.permitsPackExport()) return false;
             pendingContent = export.getString("content");
             pendingType = mime;
             Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT);

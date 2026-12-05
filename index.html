@@ -148,10 +148,27 @@
               </select></label
             >
             <p id="layout-note"></p>
-            <p>
+            <p id="pack-availability">
               One optional Profile Pack is planned. These previews let you try
               it before any purchase. It is not available for sale yet.
             </p>
+            <section id="billing-panel" hidden aria-labelledby="billing-title">
+              <h3 id="billing-title">Profile Pack · One-time purchase</h3>
+              <p id="billing-status" role="status" aria-live="polite"></p>
+              <div class="actions">
+                <button type="button" id="buy-pack" disabled>
+                  Check Play price
+                </button>
+                <button type="button" id="restore-pack">
+                  Restore purchase
+                </button>
+              </div>
+              <p>
+                Preview all three layouts first. Purchases and restoration use
+                your Google Play account. Free editing, Essential exports and
+                JSON backups stay available.
+              </p>
+            </section>
             <div class="fields">
               <label>Page accent<input id="accent" type="color" /></label
               ><label
@@ -198,6 +215,9 @@
               <button id="download" type="button" class="primary">
                 Save HTML page</button
               ><button id="save-data" type="button">Save JSON backup</button>
+              <button id="save-free" type="button" hidden>
+                Save free Essential HTML
+              </button>
             </div>
             <label class="file-label"
               >Import JSON backup<input

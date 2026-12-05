@@ -1,43 +1,42 @@
-# Verification record — 2026-12-05
+# Verification record — December 5, 2026
 
-Base verified from current remote `main`: **9e04711fda0402b15e70993efb1bc941ae1083ca**, exactly the supplied baseline. Baseline source had an offline editor, 32 presets, themes/accessibility controls, HTML/JSON exports and native save/share; no résumé-entry model, pack, billing, Stripe or hosted account service. Historical build binaries and device tests were not treated as current proof.
+Current remote main rechecked at **9e04711fda0402b15e70993efb1bc941ae1083ca**, the originally confirmed baseline. Work builds on the free/evaluation editor at `1bd9b2e` and version 0.9 preparation at `02b6bd7`. The current revision adds the official Play Billing SDK and a default-off purchase/restore integration. **A successful build or simulator is not a published app or a verified Play purchase.**
 
-The PR's implementation commit is the revision under test; any following evidence-only commit changes documentation, not runtime sources. All data used below is synthetic/public. No live transactions, hosting enrollment, provider purchase or signing commitment was made.
+## Current automated evidence
 
-## Implemented and tested
+- **8 Node model tests:** original unversioned JSON migration and round-trip, explicit labels kept in JSON/default exclusion from HTML, safe URL/HTML escaping, résumé content without URLs, layout/icon/brand round-trips, malformed/excessive data rejection, readable accents, and contact-first Business Card order.
+- **3 native JVM tests:** generated synthetic RSA receipts pass signature verification; tampered payloads, wrong keys, missing/malformed values fail. Seven-day expiry/clock-rollback boundaries are also checked. No publisher private key or genuine Play receipt is in tests.
+- **Browser export matrix:** Chromium 156.0.8078.79, Playwright 1.65.2, axe 4.14.1. All 4 layouts × 4 icon sets downloaded; preview/standalone HTML bytes and equal-width geometry match. Editor/export layouts checked at 320, 360, 390, 768 and 1280 CSS pixels with extra-large text/high contrast; editor also at 320 px and 200% text. Keyboard editing/preview/export, focus recovery, old/current backup import, actual JSON download, brands, draft/scroll restore and offline browser editing/export passed. No tested horizontal overflow or detected tested WCAG A/AA violations.
+- **Purchase UI simulator:** native bridge fixture tests buy/Restore, displayed price, pending/canceled/restored/revoked/unavailable states, explicit free Essential fallback, selected preview/owned-export equality, no paid entitlement/receipt in JSON, preserved drafts and accessibility. This uses simulated native messages, **not Google Play transactions**.
+- **Android build:** Gradle 8.13, Android SDK/Build Tools 36, JDK 17: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:bundleRelease` pass. Lint: 0 errors, 1 reviewed warning for JavaScript-enabled offline WebView. JavaScript is necessary; WebView requests/navigation still allow only five bundled files and generated content escapes user input.
+- **Public boundary:** 33-file allowlist, common credential/private-address URL patterns and staged web-file equality checked. No proprietary source, internal/customer sample, account identity document, receipt/token, signing key or publisher configuration introduced. No copied premium artwork/fonts. Official SDK/AndroidX/Google dependency rights and privacy review are separate from original layout/icon provenance.
 
-- Node: 8 tests cover original unversioned backup migration/round-trip, explicit JSON preservation/default HTML exclusion/opt-in, HTML escaping and unsafe URL omission, résumé entries without URLs in all layouts, all icon/layout/brand round-trips, malformed/oversized model rejection, unknown layout fallback readable accent fallbacks and contact-first Business Card ordering.
-- Chromium 156.0.8078.79 (system browser), Playwright 1.65.2 and axe 4.14.1: actual HTML/JSON downloads, markup equality between preview and standalone HTML and matching rendered `main` geometry at equal widths. All 4 layouts × 4 icon sets checked, with original custom symbols preserved in backups. Outline layouts swept at **320, 360, 390, 768, 1280 CSS pixels**, app extra-large text (125%) and high contrast. Editor checked at **320 px / 200% text**. No horizontal overflow in editor or previews/exports at tested widths.
-- Keyboard add/move/remove for résumé items, focus recovery, Preview heading focus and HTML export via Enter. Mobile main action centered and hidden during input focus. Draft, layout and document scroll restored after reload. Named brand save/apply; real downloaded JSON reimport; original-format JSON import. Existing legacy link order/content retained. Browser offline editing and export after initial page load passed; no service worker or offline-first HTTP installation is claimed.
-- axe WCAG 2 A/AA and 2.1 AA scans: no detected violations for each light/large/high-contrast standalone layout and for the dark editor. Automated scans cannot prove TalkBack behavior or comprehensive accessibility.
-- Incoming shared URL **JavaScript offer/accept** tested in browser. Android native handler is implemented with first HTTP(S) URL extraction, bounded input, cold/warm launch path and user confirmation. Neither native Intent routing nor document providers/receiver grants are established by a browser test.
-- JavaScript syntax checked. Public-file allowlist, known secret/private-URL patterns, and exact staged five-file Android web payload checked. No copied premium assets, runtime CDN/fonts, analytics, credentials, internal URLs or customer samples introduced.
+The UI/browser checks and unsigned Android build use purchase activation **off**, preserving evaluation exports. The simulator covers the enabled UI contract; it does not invoke BillingClient. A configured enabled build, real Play Store account/product/track and device still need end-to-end validation.
 
-## Android build evidence
+## Purchase implementation and limits
 
-Gradle 8.13, Android SDK/Build Tools 36.0.0, temporary full JDK 17. `:app:lintDebug :app:assembleDebug :app:bundleRelease` completed successfully. The initial review build was `0.2.0-preview` / version code 2. The requested publishing candidate is now `0.9` / version code 9, rebuilt with the same runtime functionality. Tools/caches stayed outside tracked source. Default debug key is development-only, never a release upload key.
+Play Billing **9.1.0**, researched before addition, now handles one `profile_pack` with permanent `buy` purchase option. It requests fresh Play product pricing, pending support, buy/Restore and launch/resume ownership queries; checks matching product/package and receipt signature, acknowledges before granting and never consumes. Newer ownership results supersede stale callbacks. A successful query without ownership clears the cache. Signed private receipts can support a bounded seven-day offline grace, rechecked by native code at premium export; web drafts/JSON never grant ownership.
 
-Lint has no errors. Remaining warnings concern the deliberately retained baseline Android Gradle Plugin version and the JavaScript-enabled offline WebView. JavaScript is required by the editor; only bundled allowlisted assets load, external requests/navigation are blocked, and interpolated user text/URLs are escaped. Plugin upgrades are a separate build-tool change. The older-API backup warning is addressed by explicitly disabling `fullBackupContent`, alongside no draft backup rules.
+This is client-side verification with no app account/backend. Google recommends secure server verification for stronger fraud/revocation guarantees; modified clients and instant offline revocation are outside this design's protection. See `ANDROID-BILLING.md`. Public activation requires the publisher's key/configuration, approval, and all real purchase scenarios. Price/regions are not set in Console, and no live product, purchase, invoice or hosting commitment was created.
 
-Standalone files were reopened over local HTTP because managed Cloud Chromium blocks `file://`. File bytes are independent of the editor, contain inline CSS/icons, and perform no startup external fetch. Real native file-handler compatibility remains pending.
+## Manifest and artifact review
 
-## Explicitly not tested / not available
+APK manifest read back: package `com.evidtech.founderlinks`, versionName **0.9**, versionCode **9**, minSdk 26, targetSdk 36. Billing integration adds **BILLING, INTERNET, ACCESS_NETWORK_STATE** and a signature-scoped dynamic receiver permission through the SDK graph. No location or broad storage permission is present. The official SDK also brings AndroidX/Play services/DataTransport classes and resources; the prior no-network-permission declaration is no longer applicable. Default configuration does not construct/connect BillingClient. SDK data safety must be reviewed before submission; the editor sends no résumé data to billing or the publisher.
 
-- `adb devices -l` reported **no attached devices**. Real Android picker/save/share, cold/warm incoming Share routing, airplane-mode WebView launch, URI receivers, keyboard/system gesture insets and TalkBack have **not** passed a device test. See [device protocol](PLAY-CHECKLIST.md).
-- No Play Billing SDK, configured Console product or license tester. Pending/completed/canceled/refunded/restored purchase scenarios are all **unrun**. There is no active product, checkout, paid entitlement, live charge, Stripe setup or public Play publication. See [purchase status](PURCHASE-STATUS.md).
-- Evident hosting/custom domains are research only. No public résumé page was deployed. No signed production release, publisher-approved commercial/output license or cross-device entitlement system is claimed.
+Each built APK/AAB has exactly the five allowlisted web assets matching current source. No JSON backup or keystore is included; standard SDK/build metadata may be included. The debug APK is development-signed, and release AAB is **unsigned**, not upload-ready. Artifact integrity values follow below. Build/test tools, caches, logs and binaries remain ignored/outside public source.
 
-Screenshots, HTML/JSON exports, logs, APK and AAB are local ignored verification artifacts, not public release attachments. The PR provides code plus reproducible tests, integration decisions, provenance/inventory and the remaining submission checklist. Publisher must complete real-device and purchase evidence before enabling a sale; alternatively a free-only release can proceed through its own device/store review.
+## Still pending
 
-## Local artifact integrity — version 0.9
+- **Account:** publisher selected Organization / Evident Technologies LLC, but authenticated signup, company/D-U-N-S/contact verification, agreement/registration-fee approval and account creation have not been confirmed. Browser handoff is at Google sign-in.
+- **Real Play:** pending, completed, canceled, refunded/revoked and restored transactions remain **unrun**. SDK compilation, synthetic signature tests and UI states do not close these rows. See `PURCHASE-STATUS.md`.
+- **Device:** real Android save/import/Share, cold/warm incoming URL routing, airplane-mode WebView, gesture/keyboard insets and TalkBack remain **unproven**. No attached test device has been established. Use `PLAY-CHECKLIST.md`.
+- **Publication:** publisher-controlled signing, active Console product/test track, accurate public privacy/support URLs, listing graphics/native screenshots, Data safety/content declarations, commercial/output license approval and Google review remain. No signed release upload, production submission or public listing is claimed.
 
-The 0.9 candidate passed lintDebug, assembleDebug and bundleRelease, all 8 model tests and the 27-file public inventory check. The APK manifest was read back: application ID com.evidtech.founderlinks, versionName 0.9, versionCode 9, targetSdk 36. Runtime web source is unchanged from the browser-tested implementation above, so that browser matrix remains applicable. Version changes alone do not constitute new device or Play purchase evidence.
+Managed Cloud Chromium blocks `file://`; downloaded standalone files were reopened through local HTTP. Native file-handler compatibility still requires the device protocol. Default browser/offline evaluation exports remain usable; the app has no external web checkout, account connections, shared entitlement server, or hosted résumé service.
 
-Both archive inventories were opened and compared: each contains exactly the five allowlisted web assets matching source, no signing keystore or JSON backup. The AAB also includes standard D8 JSON build metadata. The APK is development-signed; the release AAB remains unsigned and has not been uploaded to Play.
+## Artifact integrity — default-off billing review build
 
 | Artifact | Bytes | SHA-256 |
 | --- | --- | --- |
-| `app-debug.apk` | 34062 | `d8568547cac59870a92bf08a6ff8600835a1f908324ad80023714c598e01ecf8` |
-| `app-release.aab` | 28239 | `285256bf4440b6a2efe0dec94ccec1f174773e5a16e6e49852fd4f13a88fc329` |
-
-The publisher selected Organization ownership by Evident Technologies LLC for registration. No account creation, terms acceptance, payment, identity verification or publication has been confirmed. See `PLAY-PUBLISHING.md` for the prepared profile/listing and remaining registration/release steps.
+| `app-debug.apk` | 3342918 | `fd498836d3f3d03afa5c50f881b9c3a1bb5a8b46ef87a371be67babbc69c52c3` |
+| `app-release.aab` | 2456735 | `fc640a1dd8ebd24c471752e774e7a0672402a619f10b4e9b71f781bb91ca6e28` |

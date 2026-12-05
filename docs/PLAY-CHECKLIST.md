@@ -7,7 +7,7 @@ This is a review build, not a store-ready billing release.
 - [ ] Publisher approves application ID, version, commercial/output license and asset redistribution terms. Current proposed noncommercial LICENSE needs clarification before promoting business/commercial use or selling a pack. No license or ownership terms were silently changed.
 - [ ] Publisher controls upload signing key outside repo. Review unsigned bundle, enroll/verify Play App Signing as appropriate; never commit keys or service credentials.
 - [ ] Review manifest, staged files and final artifact inventory; scan for secrets, private URLs and customer data. Only public/synthetic samples allowed.
-- [ ] Publish accurate privacy URL and listing; complete Data safety, content rating, target audience, app access, ads and billing declarations based on the actual release. No account, analytics, ads, or draft network transfer exists in this review build. Document providers/share targets handle user-selected files separately.
+- [ ] Publish accurate privacy URL and listing; complete Data safety, content rating, target audience, app access, ads and billing declarations based on the actual release. No app account, separate app analytics, ads, or draft network transfer exists. Android now includes Play Billing and its Google/AndroidX dependencies; review SDK purchase/diagnostic/device data and merged permissions before answering Data safety. Document providers/share targets handle user-selected files separately.
 - [ ] Check current target API, supported devices, pre-launch report and any account-specific closed-testing requirements in Console. Do not claim public availability until approved/published.
 
 ## Real-device protocol (not yet executed)

@@ -137,6 +137,67 @@ try {
   data = readDraft(JSON.parse(localStorage.getItem(storageKey)));
 } catch {}
 if (!data) data = readDraft({ ...structuredClone(blank), settings: defaults });
+const isAndroid = navigator.userAgent.endsWith(" FounderLinksStudioAndroid");
+let billingState = {
+  active: isAndroid,
+  owned: false,
+  state: isAndroid ? "checking" : "disabled",
+  price: "",
+  message: isAndroid ? "Checking Google Play purchase availability…" : "",
+};
+function packSelected() {
+  return data.layout !== "free" || data.iconSet !== "custom";
+}
+function packLocked() {
+  return (
+    isAndroid && billingState.active && !billingState.owned && packSelected()
+  );
+}
+function renderBilling() {
+  $("#billing-panel").hidden = !isAndroid || !billingState.active;
+  $("#pack-availability").textContent =
+    isAndroid && billingState.active
+      ? "Preview Professional Résumé, Creator Portfolio and Independent Business Card before buying the one-time Profile Pack. No subscription."
+      : "These Profile Pack evaluation previews are free to try and export in this build. No purchase is enabled.";
+  $("#billing-status").textContent = billingState.message;
+  const busy = ["checking", "pending"].includes(billingState.state);
+  $("#buy-pack").disabled = billingState.owned || busy || !billingState.price;
+  $("#buy-pack").textContent = billingState.owned
+    ? "Profile Pack owned"
+    : billingState.price
+      ? "Buy Profile Pack · " + billingState.price
+      : "Play price unavailable";
+  $("#restore-pack").disabled = billingState.state === "checking";
+  $("#download").disabled = packLocked();
+  $("#save-free").hidden = !packLocked();
+}
+function billingAction(action) {
+  if (!isAndroid) return;
+  if (window.prompt("founder-links-billing", action) !== "opened")
+    announce(
+      "Google Play billing is unavailable. Your free editor and backups still work.",
+    );
+}
+window.receiveBillingState = (value) => {
+  if (
+    !isAndroid ||
+    !value ||
+    typeof value.active !== "boolean" ||
+    typeof value.owned !== "boolean"
+  )
+    return;
+  billingState = {
+    active: value.active,
+    owned: value.owned,
+    state: String(value.state || "unavailable"),
+    price: typeof value.price === "string" ? value.price : "",
+    message: typeof value.message === "string" ? value.message : "",
+  };
+  renderBilling();
+  update();
+};
+$("#buy-pack").onclick = () => billingAction("buy");
+$("#restore-pack").onclick = () => billingAction("restore");
 let previewTimer, previewObserver;
 let restoredScroll = null;
 try {
@@ -162,8 +223,21 @@ function update() {
     data.layout === "free"
       ? "Essential is free, including HTML and JSON exports."
       : "Profile Pack evaluation preview. Save preview HTML to review this layout. No purchase or entitlement is available in this build.";
-  $("#download").textContent =
-    data.layout === "free" ? "Save HTML page" : "Save preview HTML";
+  if (isAndroid && billingState.active) {
+    $("#layout-note").textContent = packSelected()
+      ? billingState.owned
+        ? "Profile Pack unlocked. The selected layout and icons will be exported."
+        : "Profile Pack preview. Buy or restore the pack to export this selection, or save free Essential HTML. Your draft is preserved."
+      : "Essential and your custom symbols are free, including HTML and JSON exports.";
+  }
+  $("#download").textContent = packLocked()
+    ? "Profile Pack required for this export"
+    : data.layout === "free"
+      ? "Save HTML page"
+      : billingState.active
+        ? "Save Profile Pack HTML"
+        : "Save preview HTML";
+  renderBilling();
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
     $("#preview").srcdoc = page(data);
@@ -501,12 +575,17 @@ $("#clear").onclick = () =>
     "Clear your current résumé and links? Save a JSON backup first if you want to keep it.",
     "Blank draft ready.",
   );
-function download(content, name, type) {
+function download(content, name, type, requiresPack = false) {
   if (navigator.userAgent.endsWith(" FounderLinksStudioAndroid"))
     return (
       window.prompt(
         "founder-links-save",
-        JSON.stringify({ content, name, type: type.split(";")[0] }),
+        JSON.stringify({
+          content,
+          name,
+          type: type.split(";")[0],
+          requiresPack,
+        }),
       ) === "opened"
     );
   const url = URL.createObjectURL(new Blob([content], { type })),
@@ -518,16 +597,31 @@ function download(content, name, type) {
   return true;
 }
 $("#download").onclick = () => {
+  if (packLocked()) {
+    announce(
+      "This selection is a Profile Pack preview. Use the free Essential export, or buy/restore the pack.",
+    );
+    return;
+  }
   const started = download(
     page(data),
     "my-links.html",
     "text/html;charset=utf-8",
+    packSelected(),
   );
   announce(
     started
       ? "HTML ready to save. This saves a file; it does not publish a public page. Invalid URLs" +
           (data.settings.hideExplicit ? " and links marked explicit" : "") +
           " are excluded."
+      : "Could not open the save dialog.",
+  );
+};
+$("#save-free").onclick = () => {
+  const freeDraft = { ...data, layout: "free", iconSet: "custom" };
+  announce(
+    download(page(freeDraft), "my-links.html", "text/html;charset=utf-8")
+      ? "Free Essential HTML ready to save, using your preserved custom symbols. Your selected preview and draft have not changed."
       : "Could not open the save dialog.",
   );
 };
@@ -616,3 +710,5 @@ $("#dismiss-share").onclick = () => {
   $("#incoming-share").hidden = true;
   $("#add").focus();
 };
+
+if (isAndroid) billingAction("status");

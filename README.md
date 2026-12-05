@@ -1,6 +1,6 @@
 # Founder Links Studio
 
-Build a digital résumé you can create, keep and publish on your terms. The offline browser editor has no production dependencies, account, tracking, checkout or hosted service. This is a review build by [Devon Tyler Barber](https://github.com/devontyler).
+Build a digital résumé you can create, keep and publish on your terms. The offline browser editor has no production dependencies, app account, tracking, web checkout or hosted service. Android now includes the official Play Billing SDK behind an activation switch that is off by default. This is a review build by [Devon Tyler Barber](https://github.com/devontyler).
 
 ## Try it
 
@@ -20,7 +20,7 @@ One optional pack is proposed, containing three distinct layouts:
 
 Try layouts with your own content before any purchase. Outline, solid and monogram sets coordinate links while preserving custom symbols. Save up to 12 named accent/icon brand presets; JSON carries them across imports. The Essential layout and free exports remain available.
 
-**Nothing is for sale in this build.** All pack options and preview HTML exports are evaluation capabilities, not a paid entitlement. No unlock flag, product activation, Stripe or billing SDK is included. `profile_pack` is the proposed non-consumable Android product; see [purchase status](docs/PURCHASE-STATUS.md) for every unrun test scenario.
+**Nothing is for sale in this build.** All pack options and preview HTML exports are evaluation capabilities, not a paid entitlement. Android purchase/restore code for the non-consumable `profile_pack` is implemented with the official SDK, but activation is disabled by default and no Play transaction has been tested. There is no Stripe or shared entitlement service. See [Android billing](docs/ANDROID-BILLING.md) for test-build configuration and limitations; see [purchase status](docs/PURCHASE-STATUS.md) for every unrun test scenario.
 
 ## Save, back up, publish
 
@@ -42,6 +42,7 @@ npm test
 python3 -m http.server 3000
 # In another terminal:
 npm run test:browser
+npm run test:billing-ui
 node tests/public-inventory.cjs
 ```
 

@@ -1,6 +1,6 @@
 # Version 0.9 — Play publishing worksheet
 
-**Build target:** versionName `0.9`, versionCode `9`, application ID `com.evidtech.founderlinks`. The npm development package uses semver `0.9.0`. This version change does not activate billing or change the free/evaluation offering. No public availability is claimed until Console confirms publication.
+**Build target:** versionName `0.9`, versionCode `9`, application ID `com.evidtech.founderlinks`. The npm development package uses semver `0.9.0`. The official Play Billing integration is now implemented but activation remains off by default; it does not change the free/evaluation offering without a separate enabled build. No public availability is claimed until Console confirms publication.
 
 ## Publisher profile
 

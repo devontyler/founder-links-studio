@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application' version '8.13.0'
 }
 
+def packEnabled = providers.gradleProperty("profilePackBillingEnabled").orElse("false").get() == "true"
+def playKey = providers.environmentVariable("FOUNDER_PLAY_PUBLIC_KEY").orElse("").get()
+if (packEnabled && playKey.isBlank()) throw new GradleException("Enabled billing requires the publisher Play licensing public key")
+
 android {
     namespace 'com.evidtech.founderlinks'
     compileSdk 36
@@ -13,7 +17,11 @@ android {
         targetSdk 36
         versionCode 9
         versionName '0.9'
+        buildConfigField 'boolean', 'PROFILE_PACK_BILLING_ENABLED', packEnabled.toString()
+        buildConfigField 'String', 'PLAY_BILLING_PUBLIC_KEY', groovy.json.JsonOutput.toJson(playKey)
     }
+
+    buildFeatures { buildConfig true }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -30,3 +38,11 @@ def studioAssets = tasks.register('stageStudio', Sync) {
     into(layout.buildDirectory.dir('studioAssets'))
 }
 tasks.named('preBuild').configure { dependsOn(studioAssets) }
+
+// Official SDK only. No analytics, account server or external checkout dependency.
+dependencies {
+    implementation "com.android.billingclient:billing:9.1.0"
+    // Align existing SDK transitive stdlib variants; avoid duplicate Kotlin classes.
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")
+    testImplementation "junit:junit:4.13.2"
+}
