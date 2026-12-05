@@ -1,7 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Founder Links Studio</title><link rel="stylesheet" href="studio.css"></head>
-<body><header class="top"><div><p class="eyebrow">A PORTABLE LINK PAGE</p><h1>Founder Links Studio</h1><p>Make a home for everything you do.</p></div><span class="badge">Personal edition</span></header>
-<main class="workspace"><section class="editor" aria-labelledby="edit-title"><div class="section-head"><div><p class="eyebrow">YOUR PAGE</p><h2 id="edit-title">Make it yours</h2></div><span class="hint">Saved on this device</span></div><p class="intro">Add your details and links, then download a page you can host anywhere.</p>
-<form id="editor"><div class="fields"><label>Location or label<input name="eyebrow" maxlength="80"></label><label>Name<input name="name" maxlength="100" required></label><label>Headline<input name="headline" maxlength="160"></label><label>Accent color<input type="color" name="accent"></label></div><div class="section-head links-head"><div><p class="eyebrow">THE IMPORTANT STUFF</p><h2>Links</h2></div><button type="button" id="add" class="small">+ Add link</button></div><div id="links"></div></form>
-<div class="actions"><button id="download" class="primary">Download page <span>↗</span></button><button id="save-data">Export data</button><label class="file-button">Import data<input type="file" id="import" accept="application/json,.json"></label><button id="reset" class="quiet">Reset example</button></div><p id="message" role="status" aria-live="polite"></p><p class="fine">Your edits stay in this browser until you export them. Clearing browser data can remove them. No account or tracking is required.</p></section>
-<section class="preview-area"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Looking good.</h2></div><span class="preview-dot">● &nbsp; Live</span></div><div class="frame"><iframe id="preview" title="Link page preview" sandbox></iframe></div><p class="preview-note">Your exported page is a single HTML file. Your links open normally after export.</p></section></main><footer>Built for independence. <a href="https://evidtech.com/">Need a custom website? Work with Evident Technologies ↗</a></footer><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Founder Links Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#editor-title">Skip to editor</a>
+  <header class="top">
+    <div><h1>Founder Links Studio</h1><p>Build a link page you can take anywhere.</p></div>
+    <button id="show-settings" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
+  </header>
+  <main>
+    <section id="settings" hidden aria-labelledby="settings-title">
+      <h2 id="settings-title">Appearance and accessibility</h2>
+      <div class="fields">
+        <label>Theme<select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label>Text size<select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="xl">Extra large</option></select></label>
+        <label class="choice"><input type="checkbox" id="contrast"> Increase contrast</label>
+        <label>Page accent <input name="accent" id="accent" type="color"></label>
+      </div>
+      <p>These settings apply to the editor and your exported page, except the accent, which styles the page. A readable accent is used when your chosen color has too little contrast.</p>
+      <button id="close-settings" type="button">Close settings</button>
+    </section>
+    <div class="workspace">
+      <section aria-labelledby="editor-title">
+        <h2 id="editor-title" tabindex="-1">Edit your page</h2>
+        <p>Start with your details or load an example to try the editor.</p>
+        <button id="example" type="button">Load example</button>
+        <button id="clear" type="button">Start blank</button>
+        <form id="editor">
+          <div class="fields profile">
+            <label>Location or label<input name="eyebrow" maxlength="80"></label>
+            <label>Name<input name="name" maxlength="100"></label>
+            <label>Headline<input name="headline" maxlength="160"></label>
+          </div>
+          <div class="section-head"><h3>Links</h3><button type="button" id="add">Add link</button></div>
+          <div id="links"></div>
+        </form>
+        <div class="actions">
+          <button id="download" type="button" class="primary">Download page</button>
+          <button id="save-data" type="button">Export data</button>
+          <label class="file-label">Import data<input type="file" id="import" accept="application/json,.json"></label>
+        </div>
+        <p id="message" role="status"></p>
+        <p>Drafts are saved in this browser. Export your data to keep a backup.</p>
+      </section>
+      <section class="preview-area" aria-labelledby="preview-title">
+        <h2 id="preview-title">Live preview</h2>
+        <p>Open the downloaded page to follow its links.</p>
+        <iframe id="preview" title="Preview of your link page" sandbox tabindex="-1"></iframe>
+      </section>
+    </div>
+  </main>
+  <footer><a href="https://devon-tyler.com/">Ask about a custom website</a></footer>
+</body>
+</html>

@@ -6,7 +6,13 @@ A personal project by [Devon Tyler Barber](https://github.com/devontyler). I ass
 
 Open `index.html` in a modern browser. No build step, account, server, external libraries, or tracking is required. Add links using full `https://` or `http://` URLs, `mailto:` addresses, or `tel:` numbers. Export your data as JSON to keep a backup or move between devices; import it to resume editing. Download the HTML page and upload it to any static web host.
 
-The editor stores drafts in your browser's local storage. Browser storage may be cleared or unavailable, so export a backup. Pages with empty or unsupported URLs show those cards as inactive. Preview links are disabled in the sandbox; links work in the exported file. The sample URLs and identity are placeholders.
+The editor stores drafts in your browser's local storage. Browser storage may be cleared or unavailable, so export a backup. Preview cards are read-only; links work in the exported file. New users start with a blank draft. Choose **Load example** to try a sample, or **Start blank** to clear the page while keeping your display settings. Links with invalid or empty URLs are omitted from the downloaded page.
+
+## Appearance and accessibility
+
+Open **Settings** to match your device theme or select light or dark, enlarge text, increase contrast, and choose a page accent. The editor remembers your preferences locally. Downloads and JSON backups carry those preferences with them, including the device setting if selected. The page substitutes a readable accent when the selected color has insufficient contrast.
+
+Use the skip link to jump to the editor. You can add, move, and remove cards with the keyboard. The editor announces those changes and keeps focus near the card you were editing.
 
 ## Scope
 
