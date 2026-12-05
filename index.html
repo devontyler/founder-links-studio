@@ -1,64 +1,288 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Founder Links Studio</title>
-  <link rel="stylesheet" href="studio.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <a class="skip" href="#editor-title">Skip to editor</a>
-  <header class="top">
-    <div><h1>Founder Links Studio</h1><p>Build a digital résumé you can take anywhere.</p></div>
-    <button id="show-settings" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
-  </header>
-  <main>
-    <section id="settings" hidden aria-labelledby="settings-title">
-      <h2 id="settings-title">Appearance and accessibility</h2>
-      <div class="fields">
-        <label>Theme<select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <label>Text size<select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="xl">Extra large</option></select></label>
-        <label class="choice"><input type="checkbox" id="contrast"> Increase contrast</label>
-        <label class="choice"><input type="checkbox" id="hide-explicit"> Exclude links marked explicit from the page</label>
-        <label>Page accent <input name="accent" id="accent" type="color"></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <title>Founder Links Studio</title>
+    <link rel="stylesheet" href="studio.css" />
+    <script src="core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#editor-title">Skip to editor</a>
+    <header class="top">
+      <div>
+        <p class="kicker">YOUR WORK. YOUR STORY.</p>
+        <h1>Founder Links Studio</h1>
+        <p>A digital résumé you can create, keep, and publish on your terms.</p>
       </div>
-      <p>These settings apply to the editor and your exported page, except the accent, which styles the page. A readable accent is used when needed. The explicit filter uses your labels and does not inspect linked sites.</p>
-      <button id="close-settings" type="button">Close settings</button>
-    </section>
-    <div class="workspace">
-      <section aria-labelledby="editor-title">
-        <h2 id="editor-title" tabindex="-1">Edit your page</h2>
-        <p>Start with your details or load an example to try the editor.</p>
-        <button id="example" type="button">Load example</button>
-        <button id="clear" type="button">Start blank</button>
-        <form id="editor">
-          <div class="fields profile">
-            <label>Location or label<input name="eyebrow" maxlength="80"></label>
-            <label>Name<input name="name" maxlength="100"></label>
-            <label>Headline<input name="headline" maxlength="160"></label>
-            <label>About<textarea name="about" maxlength="300" rows="3"></textarea></label>
-          </div>
-          <div class="section-head"><h3>Links</h3><button type="button" id="add">Add link</button></div>
-          <div class="actions"><label>Platform or résumé preset<select id="platform"><option value="">Choose a preset</option></select></label><button type="button" id="add-preset">Add preset</button></div>
-          <p>Paste your own URL for any platform. Use initials, a symbol, or an emoji for the icon.</p>
-          <div id="links"></div>
-        </form>
-        <div class="actions">
-          <button id="download" type="button" class="primary">Download page</button>
-          <button id="save-data" type="button">Export data</button>
-          <label class="file-label">Import data<input type="file" id="import" accept="application/json,.json"></label>
+      <button
+        id="show-settings"
+        type="button"
+        aria-expanded="false"
+        aria-controls="settings"
+      >
+        Settings
+      </button>
+    </header>
+    <main>
+      <section id="settings" hidden aria-labelledby="settings-title">
+        <h2 id="settings-title">Appearance and accessibility · Free</h2>
+        <div class="fields">
+          <label
+            >Theme<select id="theme">
+              <option value="system">Match device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select></label
+          >
+          <label
+            >Text size<select id="text-size">
+              <option value="standard">Standard</option>
+              <option value="large">Large</option>
+              <option value="xl">Extra large</option>
+            </select></label
+          >
+          <label class="choice"
+            ><input type="checkbox" id="contrast" /> Increase contrast</label
+          >
+          <label class="choice"
+            ><input type="checkbox" id="hide-explicit" /> Exclude links marked
+            explicit from the page</label
+          >
         </div>
-        <p id="message" role="status"></p>
-        <p>Drafts are saved in this browser. Export your data to keep a backup.</p>
+        <p>
+          These settings apply to the editor and exported page. Explicit
+          filtering uses your labels; it does not inspect destinations.
+        </p>
+        <button id="close-settings" type="button">Close settings</button>
       </section>
-      <section class="preview-area" aria-labelledby="preview-title">
-        <h2 id="preview-title">Live preview</h2>
-        <p>Open the downloaded page to follow its links.</p>
-        <iframe id="preview" title="Preview of your link page" sandbox tabindex="-1"></iframe>
+      <section id="incoming-share" hidden aria-labelledby="share-title">
+        <h2 id="share-title">Add a shared URL?</h2>
+        <p id="shared-url"></p>
+        <button type="button" id="accept-share">Add to draft</button>
+        <button type="button" id="dismiss-share">Dismiss</button>
       </section>
+      <div class="workspace">
+        <section aria-labelledby="editor-title">
+          <p class="kicker">01 / MAKE IT YOURS</p>
+          <h2 id="editor-title" tabindex="-1">Your résumé</h2>
+          <p>Start blank, or explore an example. No account needed.</p>
+          <div class="actions">
+            <button id="example" type="button">Load example</button
+            ><button id="clear" type="button">Start blank</button>
+          </div>
+          <form id="editor">
+            <div class="fields profile">
+              <label
+                >Location or label<input
+                  name="eyebrow"
+                  maxlength="80"
+                  autocomplete="address-level2"
+              /></label>
+              <label
+                >Name<input name="name" maxlength="100" autocomplete="name"
+              /></label>
+              <label class="wide"
+                >Headline<input name="headline" maxlength="160"
+              /></label>
+              <label class="wide"
+                >About<textarea
+                  name="about"
+                  maxlength="4000"
+                  rows="4"
+                ></textarea>
+              </label>
+            </div>
+            <h3>Experience, education, projects & skills</h3>
+            <p>
+              Add as many sections as you need. Rename a section to make it your
+              own. Items with the same section appear together, in order.
+            </p>
+            <div class="actions">
+              <label
+                >New item section<select id="entry-type">
+                  <option>Experience</option>
+                  <option>Education</option>
+                  <option>Projects</option>
+                  <option>Skills</option>
+                  <option>Services</option>
+                  <option>Awards</option>
+                  <option>Volunteering</option>
+                </select></label
+              ><button type="button" id="add-entry">Add résumé item</button>
+            </div>
+            <div id="entries"></div>
+            <div class="section-head">
+              <h3>Links & contact</h3>
+              <button type="button" id="add">Add custom link</button>
+            </div>
+            <div class="actions">
+              <label
+                >Platform preset<select id="platform">
+                  <option value="">Choose a preset</option>
+                </select></label
+              ><button type="button" id="add-preset">Add preset</button>
+            </div>
+            <p>
+              Paste a full URL, mailto: address or tel: number. Presets never
+              connect your account. Empty or invalid URLs stay in your backup
+              and are left out of your page.
+            </p>
+            <div id="links"></div>
+          </form>
+          <section class="design" aria-labelledby="design-title">
+            <p class="kicker">02 / FIND YOUR FORM</p>
+            <h2 id="design-title">Layout & identity</h2>
+            <label
+              >Page layout<select id="layout">
+                <option value="free">Essential · Free</option>
+                <optgroup label="Profile Pack · Evaluation previews">
+                  <option value="professional">Professional Résumé</option>
+                  <option value="creator">Creator Portfolio</option>
+                  <option value="business">Independent Business Card</option>
+                </optgroup>
+              </select></label
+            >
+            <p id="layout-note"></p>
+            <p id="pack-availability">
+              One optional Profile Pack is planned. These previews let you try
+              it before any purchase. It is not available for sale yet.
+            </p>
+            <section id="billing-panel" hidden aria-labelledby="billing-title">
+              <h3 id="billing-title">Profile Pack · One-time purchase</h3>
+              <p id="billing-status" role="status" aria-live="polite"></p>
+              <div class="actions">
+                <button type="button" id="buy-pack" disabled>
+                  Check Play price
+                </button>
+                <button type="button" id="restore-pack">
+                  Restore purchase
+                </button>
+              </div>
+              <p>
+                Preview all three layouts first. Purchases and restoration use
+                your Google Play account. Free editing, Essential exports and
+                JSON backups stay available.
+              </p>
+            </section>
+            <div class="fields">
+              <label>Page accent<input id="accent" type="color" /></label
+              ><label
+                >Icon set<select id="icon-set">
+                  <option value="custom">Your custom symbols</option>
+                  <option value="outline">Outline · geometric</option>
+                  <option value="solid">Solid · geometric</option>
+                  <option value="type">Monogram · letters</option>
+                </select></label
+              >
+            </div>
+            <p>
+              Coordinated sets change presentation, keeping your custom symbols
+              in the backup. Readable accent colors are used when needed.
+            </p>
+            <details>
+              <summary>Reusable brand presets</summary>
+              <p>
+                Save an accent and icon set to reuse on this device. Presets
+                travel in JSON backups.
+              </p>
+              <div class="actions">
+                <label
+                  >Preset name<input id="brand-name" maxlength="50" /></label
+                ><button type="button" id="save-brand">
+                  Save brand preset
+                </button>
+              </div>
+              <label
+                >Saved brand<select id="brand">
+                  <option value="">Choose a brand preset</option>
+                </select></label
+              >
+              <div class="actions">
+                <button type="button" id="apply-brand">Apply brand</button
+                ><button type="button" id="remove-brand">Remove brand</button>
+              </div>
+            </details>
+          </section>
+          <section class="exports" aria-labelledby="export-title">
+            <p class="kicker">03 / KEEP A COPY</p>
+            <h2 id="export-title">Save & publish</h2>
+            <div class="actions">
+              <button id="download" type="button" class="primary">
+                Save HTML page</button
+              ><button id="save-data" type="button">Save JSON backup</button>
+              <button id="save-free" type="button" hidden>
+                Save free Essential HTML
+              </button>
+            </div>
+            <label class="file-label"
+              >Import JSON backup<input
+                type="file"
+                id="import"
+                accept="application/json,.json"
+            /></label>
+            <p>
+              HTML is your standalone résumé. JSON is an editable backup,
+              including all links and explicit labels. Drafts save on this
+              device; keep backups in case storage is cleared.
+            </p>
+            <details>
+              <summary>How do I publish a public page?</summary>
+              <p>
+                Saving or sharing a file does not publish it. To publish, review
+                the HTML, rename it index.html, and upload just that file to
+                your own static host. Anyone with the public URL may read or
+                copy it.
+              </p>
+              <ol>
+                <li>
+                  Save HTML and open it outside this editor. Check every section
+                  and link.
+                </li>
+                <li>
+                  Use your existing hosting account, or a static host’s upload
+                  flow. Keep your JSON backup private.
+                </li>
+                <li>
+                  Open the public URL on another device. Custom domains require
+                  a domain and DNS setup.
+                </li>
+              </ol>
+              <p>
+                Managed Evident hosting is a proposal, not an active service in
+                this app.
+              </p>
+            </details>
+          </section>
+          <p id="message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="preview-area" aria-labelledby="preview-title">
+          <p class="kicker">YOUR PAGE</p>
+          <h2 id="preview-title" tabindex="-1">Résumé preview</h2>
+          <p>
+            The same layout and icons as your standalone HTML. Links are
+            read-only here.
+          </p>
+          <iframe
+            id="preview"
+            title="Preview of your résumé"
+            sandbox="allow-same-origin"
+          ></iframe>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span>Offline by design. Yours to keep.</span>
+      <a href="privacy.html">Privacy</a>
+    </footer>
+    <div class="phone-action">
+      <button id="show-preview" type="button" class="primary">
+        Preview résumé <span aria-hidden="true">↓</span>
+      </button>
     </div>
-  </main>
-  <footer><a href="https://devon-tyler.com/">Ask about a custom website</a> · <a href="privacy.html">Privacy</a></footer>
-</body>
+  </body>
 </html>

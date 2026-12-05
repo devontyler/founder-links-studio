@@ -1,337 +1,714 @@
-'use strict';
-
-const storageKey = 'founder-links-studio-v1';
-const defaults = { theme: 'system', size: 'standard', contrast: false, hideExplicit: true };
-const blank = { eyebrow: '', name: '', headline: '', about: '', accent: '#d8bd80', links: [] };
+"use strict";
+const {
+  defaults,
+  blank,
+  profileFields,
+  linkFields,
+  entryFields,
+  layouts,
+  readDraft,
+  preferences,
+  escape,
+  safeURL,
+  page,
+} = Studio;
+const platforms = new Map([
+  ["Website", ["Portfolio", "↗"]],
+  ["Résumé / CV", ["Experience", "CV"]],
+  ["Selected project", ["Projects", "◆"]],
+  ["LinkedIn", ["Professional", "in"]],
+  ["GitHub", ["Projects", "GH"]],
+  ["GitLab", ["Projects", "GL"]],
+  ["CodePen", ["Projects", "CP"]],
+  ["Stack Overflow", ["Professional", "SO"]],
+  ["Behance", ["Portfolio", "Bē"]],
+  ["Dribbble", ["Portfolio", "Dr"]],
+  ["Figma", ["Portfolio", "Fi"]],
+  ["Substack", ["Writing", "S"]],
+  ["Medium", ["Writing", "M"]],
+  ["YouTube", ["Video", "▶"]],
+  ["TikTok", ["Video", "♪"]],
+  ["Twitch", ["Video", "Tw"]],
+  ["Vimeo", ["Video", "V"]],
+  ["Instagram", ["Social", "◎"]],
+  ["Facebook", ["Social", "f"]],
+  ["Threads", ["Social", "@"]],
+  ["Bluesky", ["Social", "BS"]],
+  ["Mastodon", ["Social", "M"]],
+  ["X", ["Social", "X"]],
+  ["Discord", ["Community", "DC"]],
+  ["WhatsApp", ["Contact", "WA"]],
+  ["Telegram", ["Contact", "TG"]],
+  ["Email", ["Contact", "✉"]],
+  ["Spotify", ["Music", "♫"]],
+  ["Apple Music", ["Music", "♪"]],
+  ["Bandcamp", ["Music", "BC"]],
+  ["SoundCloud", ["Music", "SC"]],
+  ["LANDR", ["Music", "L"]],
+]);
+// Presets only: no APIs, scraping, tokens or account connections.
+for (const [name, group, icon] of [
+  ["ORCID", "Professional", "ID"],
+  ["Google Scholar", "Professional", "GS"],
+  ["ResearchGate", "Professional", "RG"],
+  ["Kaggle", "Projects", "K"],
+  ["Dev.to", "Writing", "DEV"],
+  ["Hashnode", "Writing", "H"],
+  ["Notion", "Portfolio", "N"],
+  ["Pinterest", "Social", "P"],
+  ["Reddit", "Community", "R"],
+  ["Patreon", "Support", "P"],
+  ["Ko-fi", "Support", "K"],
+  ["Buy Me a Coffee", "Support", "C"],
+  ["Etsy", "Shop", "E"],
+  ["Gumroad", "Shop", "G"],
+  ["Audiomack", "Music", "A"],
+  ["Mixcloud", "Music", "MC"],
+  ["TIDAL", "Music", "T"],
+  ["Deezer", "Music", "D"],
+  ["Beatport", "Music", "BP"],
+  ["Amazon Music", "Music", "AM"],
+  ["Bandsintown", "Events", "BT"],
+  ["Songkick", "Events", "SK"],
+])
+  platforms.set(name, [group, icon]);
+const $ = (s) => document.querySelector(s);
+const form = $("#editor");
+const storageKey = "founder-links-studio-v1"; // Keep the original key and accept unversioned backups.
 const demo = {
-  ...blank,
-  eyebrow: 'INDEPENDENT CREATOR',
-  name: 'Alex Morgan',
-  headline: 'Builder and designer',
+  ...structuredClone(blank),
+  eyebrow: "DESIGN · BUILD · COLLABORATE",
+  name: "Alex Morgan",
+  headline: "Independent designer and developer",
+  about:
+    "I turn complex ideas into useful, accessible experiences.\nOpen to thoughtful collaborations.",
+  entries: [
+    {
+      group: "Experience",
+      title: "Product designer",
+      organization: "Example Studio",
+      period: "2023 – Present",
+      detail:
+        "Designed a simpler onboarding experience. Collaborated with engineering and tested with users.",
+    },
+    {
+      group: "Education",
+      title: "B.A. Design",
+      organization: "Example College",
+      period: "2020",
+      detail: "Interaction design and visual communication.",
+    },
+    {
+      group: "Skills",
+      title: "What I bring",
+      organization: "",
+      period: "",
+      detail: "Accessible design · Prototyping · HTML and CSS · Research",
+    },
+    {
+      group: "Projects",
+      title: "Community guide",
+      organization: "Independent project",
+      period: "2025",
+      detail: "A plain-language resource created with community feedback.",
+    },
+  ],
   links: [
-    { group: 'Work with me', title: 'Start a project', description: 'Tell me what you have in mind.', url: 'https://example.com/contact' },
-    { group: 'Find me online', title: 'Portfolio', description: 'Explore recent projects.', url: 'https://example.com/' },
+    {
+      group: "Contact",
+      title: "Email Alex",
+      description: "Say hello",
+      url: "mailto:alex@example.com",
+      icon: "@",
+      explicit: false,
+    },
+    {
+      group: "Selected work",
+      title: "Portfolio",
+      description: "A selection of recent projects",
+      url: "https://example.com/",
+      icon: "↗",
+      explicit: false,
+    },
   ],
 };
-const profileFields = ['eyebrow', 'name', 'headline', 'about'];
-const platforms = new Map([
-  ['Website', ['Portfolio', '↗']], ['Résumé / CV', ['Experience', 'CV']],
-  ['Selected project', ['Projects', '◆']], ['LinkedIn', ['Professional', 'in']],
-  ['GitHub', ['Projects', 'GH']], ['GitLab', ['Projects', 'GL']],
-  ['CodePen', ['Projects', 'CP']], ['Stack Overflow', ['Professional', 'SO']],
-  ['Behance', ['Portfolio', 'Bē']], ['Dribbble', ['Portfolio', 'Dr']],
-  ['Figma', ['Portfolio', 'Fi']], ['Substack', ['Writing', 'S']],
-  ['Medium', ['Writing', 'M']], ['YouTube', ['Video', '▶']],
-  ['TikTok', ['Video', '♪']], ['Twitch', ['Video', 'Tw']],
-  ['Vimeo', ['Video', 'V']], ['Instagram', ['Social', '◎']],
-  ['Facebook', ['Social', 'f']], ['Threads', ['Social', '@']],
-  ['Bluesky', ['Social', 'BS']], ['Mastodon', ['Social', 'M']],
-  ['X', ['Social', 'X']], ['Discord', ['Community', 'DC']],
-  ['WhatsApp', ['Contact', 'WA']], ['Telegram', ['Contact', 'TG']],
-  ['Email', ['Contact', '✉']], ['Spotify', ['Music', '♫']],
-  ['Apple Music', ['Music', '♪']], ['Bandcamp', ['Music', 'BC']],
-  ['SoundCloud', ['Music', 'SC']], ['LANDR', ['Music', 'L']],
-]);
-const linkFields = { group: 'Section', title: 'Title', description: 'Description', url: 'Link URL' };
-const $ = (selector) => document.querySelector(selector);
-const form = $('#editor');
-
-function preferences(value) {
-  return {
-    theme: ['system', 'light', 'dark'].includes(value?.theme) ? value.theme : defaults.theme,
-    size: ['standard', 'large', 'xl'].includes(value?.size) ? value.size : defaults.size,
-    contrast: value?.contrast === true,
-    hideExplicit: value?.hideExplicit !== false,
+let data;
+try {
+  data = readDraft(JSON.parse(localStorage.getItem(storageKey)));
+} catch {}
+if (!data) data = readDraft({ ...structuredClone(blank), settings: defaults });
+const isAndroid = navigator.userAgent.endsWith(" FounderLinksStudioAndroid");
+let billingState = {
+  active: isAndroid,
+  owned: false,
+  state: isAndroid ? "checking" : "disabled",
+  price: "",
+  message: isAndroid ? "Checking Google Play purchase availability…" : "",
+};
+function packSelected() {
+  return data.layout !== "free" || data.iconSet !== "custom";
+}
+function packLocked() {
+  return (
+    isAndroid && billingState.active && !billingState.owned && packSelected()
+  );
+}
+function renderBilling() {
+  $("#billing-panel").hidden = !isAndroid || !billingState.active;
+  $("#pack-availability").textContent =
+    isAndroid && billingState.active
+      ? "Preview Professional Résumé, Creator Portfolio and Independent Business Card before buying the one-time Profile Pack. No subscription."
+      : "These Profile Pack evaluation previews are free to try and export in this build. No purchase is enabled.";
+  $("#billing-status").textContent = billingState.message;
+  const busy = ["checking", "pending"].includes(billingState.state);
+  $("#buy-pack").disabled = billingState.owned || busy || !billingState.price;
+  $("#buy-pack").textContent = billingState.owned
+    ? "Profile Pack owned"
+    : billingState.price
+      ? "Buy Profile Pack · " + billingState.price
+      : "Play price unavailable";
+  $("#restore-pack").disabled = billingState.state === "checking";
+  $("#download").disabled = packLocked();
+  $("#save-free").hidden = !packLocked();
+}
+function billingAction(action) {
+  if (!isAndroid) return;
+  if (window.prompt("founder-links-billing", action) !== "opened")
+    announce(
+      "Google Play billing is unavailable. Your free editor and backups still work.",
+    );
+}
+window.receiveBillingState = (value) => {
+  if (
+    !isAndroid ||
+    !value ||
+    typeof value.active !== "boolean" ||
+    typeof value.owned !== "boolean"
+  )
+    return;
+  billingState = {
+    active: value.active,
+    owned: value.owned,
+    state: String(value.state || "unavailable"),
+    price: typeof value.price === "string" ? value.price : "",
+    message: typeof value.message === "string" ? value.message : "",
   };
-}
-
-function readDraft(value) {
-  if (!value || !/^#[0-9a-f]{6}$/i.test(value.accent)
-      || !profileFields.filter((key) => key !== 'about').every((key) => typeof value[key] === 'string' && value[key].length <= 300)
-      || !Array.isArray(value.links) || value.links.length > 100) return null;
-  if (!value.links.every((link) => link && Object.keys(linkFields).every(
-    (key) => typeof link[key] === 'string' && link[key].length <= 2000,
-  ))) return null;
-  return {
-    eyebrow: value.eyebrow, name: value.name, headline: value.headline, accent: value.accent,
-    about: typeof value.about === 'string' ? value.about.slice(0, 300) : '',
-    links: value.links.map(({ group, title, description, url, icon, explicit }) => ({
-      group, title, description, url, icon: typeof icon === 'string' ? icon.slice(0, 16) : '', explicit: explicit === true,
-    })),
-    settings: preferences(value.settings),
-  };
-}
-
-function restore() {
-  try {
-    const saved = readDraft(JSON.parse(localStorage.getItem(storageKey)));
-    if (saved) return saved;
-  } catch {
-    // Browser storage is optional. Download and export remain available.
-  }
-  return { ...structuredClone(blank), settings: { ...defaults } };
-}
-
-let data = restore();
-const escape = (value) => value.replace(/[&<>"']/g, (char) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
-));
-
-function safeURL(value) {
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol) ? url.href : '';
-  } catch {
-    return '';
-  }
-}
-
-function luminance(hex) {
-  const channels = hex.slice(1).match(/../g).map((channel) => {
-    const value = parseInt(channel, 16) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-}
-
-function contrastRatio(first, second) {
-  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
-
-function readableAccent(accent, backgrounds, fallback) {
-  return backgrounds.every((background) => contrastRatio(accent, background) >= 4.5)
-    ? accent : fallback;
-}
-
-function page(draft, preview = false) {
-  const { accent, settings } = draft;
-  const lightAccent = readableAccent(accent, ['#fcfaf5', '#f2eee6'], '#184e85');
-  const darkAccent = readableAccent(accent, ['#101217', '#1d222a'], '#a9d3ff');
-  const groups = new Map();
-  for (const link of draft.links) {
-    if (settings.hideExplicit && link.explicit) continue;
-    const name = link.group.trim() || 'Links';
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push(link);
-  }
-  const sections = [...groups].map(([group, links]) => {
-    const cards = links.map((link) => {
-      const url = safeURL(link.url);
-      const icon = link.icon?.trim() ? '<span class="symbol" aria-hidden="true">' + escape(link.icon.trim()) + '</span>' : '';
-      const content = icon + '<strong>' + escape(link.title.trim() || 'Untitled link') + '</strong>'
-        + (link.description ? '<small>' + escape(link.description) + '</small>' : '')
-        + (!url && preview ? '<small>Add a valid link URL</small>' : '');
-      if (preview) return '<div class="card">' + content + '</div>';
-      return url ? '<a class="card" href="' + escape(url) + '">' + content + '</a>' : '';
-    }).join('');
-    return cards ? '<section><h2>' + escape(group) + '</h2><div class="cards">' + cards + '</div></section>' : '';
-  }).join('');
-  const title = escape(draft.name.trim() || 'My links');
-  const dark = '--bg:#101217;--card:#1d222a;--ink:#f6f3ed;--muted:#c1c6cf;--line:#8d95a3;--accent:' + darkAccent;
-  return `<!doctype html>
-<html lang="en" data-theme="${settings.theme}" data-size="${settings.size}" data-contrast="${settings.contrast}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
-<style>
-:root{color-scheme:light dark;--bg:#fcfaf5;--card:#f2eee6;--ink:#171a21;--muted:#454b56;--line:#777e8b;--accent:${lightAccent}}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){${dark}}}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;${dark}}
-:root[data-contrast=true]{--muted:var(--ink);--line:var(--ink)}
-:root[data-size=large]{font-size:112.5%}:root[data-size=xl]{font-size:125%}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5;overflow-wrap:anywhere}
-main{max-width:53rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
-header{border-block:4px solid var(--accent);border-block-end:1px solid var(--line);padding:1.5rem 0}
-.label{color:var(--accent);font-weight:700}
-h1,h2{font-family:Georgia,serif;line-height:1.2}
-h1{font-size:clamp(2rem,8vw,4rem);margin:.4rem 0}
-p,small{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
-.card{display:block;min-height:44px;padding:.85rem;border:1px solid var(--line);border-radius:.65rem;background:var(--card);color:var(--ink)}
-a.card strong{color:var(--accent);text-decoration:underline}
-.symbol{display:inline-block;margin-inline-end:.55em;font-weight:700;color:var(--accent)}
-.about{white-space:pre-line}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-small{display:block;margin-top:.25rem}
-</style></head><body><main><header>${draft.eyebrow ? '<p class="label">' + escape(draft.eyebrow) + '</p>' : ''}
-<h1>${title}</h1>${draft.headline ? '<p>' + escape(draft.headline) + '</p>' : ''}</header>${draft.about ? '<p class="about">' + escape(draft.about) + '</p>' : ''}${sections}</main></body></html>`;
-}
-
+  renderBilling();
+  update();
+};
+$("#buy-pack").onclick = () => billingAction("buy");
+$("#restore-pack").onclick = () => billingAction("restore");
+let previewTimer, previewObserver;
+let restoredScroll = null;
+try {
+  const savedScroll = Number(sessionStorage.getItem("studio-scroll"));
+  if (savedScroll > 0) restoredScroll = savedScroll;
+} catch {}
 function announce(message) {
-  $('#message').textContent = message;
+  $("#message").textContent = message;
 }
-
 function update() {
-  const { theme, size, contrast } = data.settings;
-  Object.assign(document.documentElement.dataset, { theme, size, contrast });
+  Object.assign(document.documentElement.dataset, {
+    theme: data.settings.theme,
+    size: data.settings.size,
+    contrast: data.settings.contrast,
+  });
+  data.schemaVersion = 2;
   try {
     localStorage.setItem(storageKey, JSON.stringify(data));
   } catch {
-    announce('Browser storage is unavailable. Export your data to keep a copy.');
+    announce("Storage is unavailable. Save a JSON backup to keep your work.");
   }
-  $('#preview').srcdoc = page(data, true);
+  $("#layout-note").textContent =
+    data.layout === "free"
+      ? "Essential is free, including HTML and JSON exports."
+      : "Profile Pack evaluation preview. Save preview HTML to review this layout. No purchase or entitlement is available in this build.";
+  if (isAndroid && billingState.active) {
+    $("#layout-note").textContent = packSelected()
+      ? billingState.owned
+        ? "Profile Pack unlocked. The selected layout and icons will be exported."
+        : "Profile Pack preview. Buy or restore the pack to export this selection, or save free Essential HTML. Your draft is preserved."
+      : "Essential and your custom symbols are free, including HTML and JSON exports.";
+  }
+  $("#download").textContent = packLocked()
+    ? "Profile Pack required for this export"
+    : data.layout === "free"
+      ? "Save HTML page"
+      : billingState.active
+        ? "Save Profile Pack HTML"
+        : "Save preview HTML";
+  renderBilling();
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    $("#preview").srcdoc = page(data);
+  }, 150);
 }
-
-function renderLinks() {
-  $('#add').setAttribute('aria-disabled', String(data.links.length >= 100));
-  $('#links').innerHTML = data.links.map((link, index) => {
-    const fields = Object.entries(linkFields).map(([key, label]) =>
-      '<label>' + label + '<input maxlength="' + (key === 'url' ? 2000 : 300) + '" data-field="'
-      + key + '" value="' + escape(link[key]) + '"></label>').join('');
-    const icon = '<label>Icon or symbol<input maxlength="16" data-field="icon" value="' + escape(link.icon || '') + '"></label>';
-    const explicit = '<label class="choice"><input type="checkbox" data-field="explicit"' + (link.explicit ? ' checked' : '') + '> Mark as explicit</label>';
-    const controls = [['up', 'Move up', index === 0], ['down', 'Move down', index === data.links.length - 1], ['remove', 'Remove', false]]
-      .map(([action, label, unavailable]) => '<button type="button" data-action="' + action
-        + '" aria-label="' + label + ' link ' + (index + 1) + '" aria-disabled="' + unavailable + '">' + label + '</button>').join('');
-    return '<fieldset data-index="' + index + '"><legend>Link ' + (index + 1)
-      + '</legend><div class="fields">' + fields + icon + explicit + '</div><div class="link-controls">' + controls + '</div></fieldset>';
-  }).join('');
+$("#preview").addEventListener("load", () => {
+  const frame = $("#preview"),
+    doc = frame.contentDocument;
+  if (!doc) return;
+  previewObserver?.disconnect();
+  function size() {
+    frame.style.height =
+      Math.ceil(doc.body.getBoundingClientRect().height) + "px";
+  }
+  // The same standalone document is displayed here; only editor-side events stop navigation.
+  doc.addEventListener("click", (e) => {
+    if (e.target.closest("a")) {
+      e.preventDefault();
+      announce(
+        "Preview links are read-only. Open your saved HTML to follow links.",
+      );
+    }
+  });
+  previewObserver = new ResizeObserver(size);
+  previewObserver.observe(doc.body);
+  size();
+  if (restoredScroll !== null) {
+    const y = restoredScroll;
+    restoredScroll = null;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  }
+});
+function controls(index, length, kind) {
+  return [
+    ["up", "Move up", index === 0],
+    ["down", "Move down", index === length - 1],
+    ["remove", "Remove", false],
+  ]
+    .map(
+      ([action, label, off]) =>
+        '<button type="button" data-action="' +
+        action +
+        '" aria-label="' +
+        label +
+        " " +
+        kind +
+        " " +
+        (index + 1) +
+        '" aria-disabled="' +
+        off +
+        '">' +
+        label +
+        "</button>",
+    )
+    .join("");
 }
-
+function renderList(kind) {
+  const entries = kind === "entries",
+    list = data[kind],
+    fields = entries ? entryFields : linkFields,
+    singular = entries ? "résumé item" : "link";
+  $("#" + kind).innerHTML = list
+    .map((item, index) => {
+      const inputs = Object.entries(fields)
+        .map(
+          ([key, label]) =>
+            "<label>" +
+            label +
+            (key === "detail" || key === "description"
+              ? '<textarea rows="3" maxlength="' +
+                (entries ? 4000 : 2000) +
+                '" data-field="' +
+                key +
+                '">' +
+                escape(item[key]) +
+                "</textarea>"
+              : '<input maxlength="' +
+                (key === "url" ? 2000 : 300) +
+                '" data-field="' +
+                key +
+                '" value="' +
+                escape(item[key]) +
+                '"' +
+                (key === "url" ? ' inputmode="url" spellcheck="false"' : "") +
+                ">") +
+            "</label>",
+        )
+        .join("");
+      const extra = entries
+        ? ""
+        : '<label>Custom icon or symbol<input maxlength="16" data-field="icon" value="' +
+          escape(item.icon || "") +
+          '"></label><label class="choice"><input type="checkbox" data-field="explicit"' +
+          (item.explicit ? " checked" : "") +
+          "> Mark as explicit</label>";
+      return (
+        '<fieldset data-kind="' +
+        kind +
+        '" data-index="' +
+        index +
+        '"><legend>' +
+        (entries ? "Résumé item " : "Link ") +
+        (index + 1) +
+        '</legend><div class="fields">' +
+        inputs +
+        extra +
+        '</div><div class="link-controls">' +
+        controls(index, list.length, singular) +
+        "</div></fieldset>"
+      );
+    })
+    .join("");
+}
+function renderBrands() {
+  $("#brand").innerHTML =
+    '<option value="">Choose a brand preset</option>' +
+    data.brands
+      .map(
+        (b, i) => '<option value="' + i + '">' + escape(b.name) + "</option>",
+      )
+      .join("");
+}
 function render() {
-  for (const field of profileFields) form.elements[field].value = data[field];
-  $('#theme').value = data.settings.theme;
-  $('#text-size').value = data.settings.size;
-  $('#contrast').checked = data.settings.contrast;
-  $('#hide-explicit').checked = data.settings.hideExplicit;
-  $('#accent').value = data.accent;
-  renderLinks();
+  for (const key of profileFields) form.elements[key].value = data[key];
+  $("#theme").value = data.settings.theme;
+  $("#text-size").value = data.settings.size;
+  $("#contrast").checked = data.settings.contrast;
+  $("#hide-explicit").checked = data.settings.hideExplicit;
+  $("#accent").value = data.accent;
+  $("#layout").value = data.layout;
+  $("#icon-set").value = data.iconSet;
+  renderList("links");
+  renderList("entries");
+  renderBrands();
   update();
 }
-
-form.addEventListener('submit', (event) => event.preventDefault());
-form.addEventListener('input', ({ target }) => {
+form.addEventListener("submit", (e) => e.preventDefault());
+form.addEventListener("input", ({ target }) => {
   if (target.dataset.field) {
-    data.links[Number(target.closest('fieldset').dataset.index)][target.dataset.field] = target.type === 'checkbox' ? target.checked : target.value;
-  } else if (profileFields.includes(target.name)) {
+    const fs = target.closest("fieldset");
+    data[fs.dataset.kind][Number(fs.dataset.index)][target.dataset.field] =
+      target.type === "checkbox" ? target.checked : target.value;
+  } else if (profileFields.includes(target.name))
     data[target.name] = target.value;
-  }
   update();
 });
-
-$('#links').addEventListener('click', ({ target }) => {
-  const button = target.closest('button[data-action]');
-  if (!button || button.getAttribute('aria-disabled') === 'true') return;
-  const index = Number(button.closest('fieldset').dataset.index);
-  const action = button.dataset.action;
-  const [link] = data.links.splice(index, 1);
-  const next = action === 'up' ? index - 1 : index + 1;
-  if (action !== 'remove') data.links.splice(next, 0, link);
-  renderLinks();
-  update();
-  if (action === 'remove') {
-    ($('[data-index="' + Math.min(index, data.links.length - 1) + '"] input') || $('#add')).focus();
-    announce('Link removed.');
-  } else {
-    $('[data-index="' + next + '"] [data-action="' + action + '"]').focus();
-    announce('Link moved to position ' + (next + 1) + '.');
-  }
-});
-
-function addLink(title = '', group = '', icon = '') {
-  if (data.links.length >= 100) {
-    announce('You can add up to 100 links.');
+for (const kind of ["entries", "links"])
+  $("#" + kind).addEventListener("click", ({ target }) => {
+    const button = target.closest("button[data-action]");
+    if (!button || button.getAttribute("aria-disabled") === "true") return;
+    const index = Number(button.closest("fieldset").dataset.index),
+      action = button.dataset.action,
+      list = data[kind];
+    const [item] = list.splice(index, 1),
+      next = action === "up" ? index - 1 : index + 1;
+    if (action !== "remove") list.splice(next, 0, item);
+    renderList(kind);
+    update();
+    if (action === "remove") {
+      (
+        $(
+          "#" +
+            kind +
+            ' [data-index="' +
+            Math.min(index, list.length - 1) +
+            '"] input',
+        ) || $(kind === "links" ? "#add" : "#add-entry")
+      ).focus();
+      announce("Item removed.");
+    } else {
+      $(
+        "#" +
+          kind +
+          ' [data-index="' +
+          next +
+          '"] [data-action="' +
+          action +
+          '"]',
+      ).focus();
+      announce(
+        "Item moved to position " +
+          (next + 1) +
+          ". Items with the same section appear together on your page.",
+      );
+    }
+  });
+function add(kind, item) {
+  if (data[kind].length >= 100) {
+    announce("You can add up to 100 " + kind + ".");
     return;
   }
-  data.links.push({ group, title, description: '', url: '', icon, explicit: false });
-  renderLinks();
+  data[kind].push(item);
+  renderList(kind);
   update();
-  $('[data-index="' + (data.links.length - 1) + '"] [data-field="title"]').focus();
-  announce('Link added.');
+  $(
+    "#" +
+      kind +
+      ' [data-index="' +
+      (data[kind].length - 1) +
+      '"] [data-field="title"]',
+  ).focus();
+  announce("Item added.");
 }
-
-$('#add').addEventListener('click', () => addLink());
-const platformSelect = $('#platform');
-for (const name of platforms.keys()) platformSelect.add(new Option(name, name));
-$('#add-preset').addEventListener('click', () => {
-  const name = platformSelect.value;
+$("#add").onclick = () =>
+  add("links", {
+    group: "",
+    title: "",
+    description: "",
+    url: "",
+    icon: "",
+    explicit: false,
+  });
+$("#add-entry").onclick = () =>
+  add("entries", {
+    group: $("#entry-type").value,
+    title: "",
+    organization: "",
+    period: "",
+    detail: "",
+  });
+for (const name of platforms.keys()) $("#platform").add(new Option(name, name));
+$("#add-preset").onclick = () => {
+  const name = $("#platform").value;
   if (!platforms.has(name)) {
-    platformSelect.focus();
-    announce('Choose a platform or résumé preset.');
+    $("#platform").focus();
+    announce("Choose a platform preset.");
     return;
   }
   const [group, icon] = platforms.get(name);
-  addLink(name, group, icon);
-});
-
-const settingsPanel = $('#settings');
-const settingsTrigger = $('#show-settings');
+  add("links", {
+    group,
+    title: name,
+    description: "",
+    url: "",
+    icon,
+    explicit: false,
+  });
+};
+const settingsPanel = $("#settings"),
+  settingsTrigger = $("#show-settings");
 function showSettings(open) {
   settingsPanel.hidden = !open;
-  settingsTrigger.setAttribute('aria-expanded', String(open));
-  (open ? $('#theme') : settingsTrigger).focus();
+  settingsTrigger.setAttribute("aria-expanded", String(open));
+  (open ? $("#theme") : settingsTrigger).focus();
 }
 settingsTrigger.onclick = () => showSettings(settingsPanel.hidden);
-$('#close-settings').onclick = () => showSettings(false);
-settingsPanel.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') showSettings(false);
+$("#close-settings").onclick = () => showSettings(false);
+settingsPanel.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") showSettings(false);
 });
-settingsPanel.addEventListener('input', () => {
+settingsPanel.addEventListener("input", () => {
   data.settings = preferences({
-    theme: $('#theme').value, size: $('#text-size').value, contrast: $('#contrast').checked,
-    hideExplicit: $('#hide-explicit').checked,
+    theme: $("#theme").value,
+    size: $("#text-size").value,
+    contrast: $("#contrast").checked,
+    hideExplicit: $("#hide-explicit").checked,
   });
-  data.accent = $('#accent').value;
   update();
 });
-
+for (const [id, key] of [
+  ["layout", "layout"],
+  ["icon-set", "iconSet"],
+  ["accent", "accent"],
+])
+  $("#" + id).addEventListener("input", () => {
+    data[key] = $("#" + id).value;
+    update();
+  });
+$("#save-brand").onclick = () => {
+  const name = $("#brand-name").value.trim();
+  if (!name) {
+    $("#brand-name").focus();
+    announce("Name this brand preset first.");
+    return;
+  }
+  const existing = data.brands.findIndex((b) => b.name === name);
+  if (existing < 0 && data.brands.length >= 12) {
+    announce("Keep up to 12 brand presets. Remove one first.");
+    return;
+  }
+  const brand = { name, accent: data.accent, iconSet: data.iconSet };
+  if (existing < 0) data.brands.push(brand);
+  else data.brands[existing] = brand;
+  renderBrands();
+  update();
+  $("#brand").value = String(existing < 0 ? data.brands.length - 1 : existing);
+  announce("Brand preset saved.");
+};
+$("#apply-brand").onclick = () => {
+  const b = data.brands[$("#brand").value];
+  if (!b) {
+    announce("Choose a saved brand preset.");
+    return;
+  }
+  data.accent = b.accent;
+  data.iconSet = b.iconSet;
+  $("#accent").value = b.accent;
+  $("#icon-set").value = b.iconSet;
+  update();
+  announce("Brand preset applied.");
+};
+$("#remove-brand").onclick = () => {
+  const i = $("#brand").value;
+  if (i === "") {
+    announce("Choose a saved brand preset.");
+    return;
+  }
+  data.brands.splice(Number(i), 1);
+  renderBrands();
+  update();
+  $("#brand").focus();
+  announce("Brand preset removed.");
+};
 function replaceDraft(template, prompt, message) {
   if (!confirm(prompt)) return;
-  data = { ...structuredClone(template), accent: data.accent, settings: data.settings };
+  data = readDraft({
+    ...structuredClone(template),
+    accent: data.accent,
+    settings: data.settings,
+    brands: data.brands,
+  });
   render();
   form.elements.name.focus();
   announce(message);
 }
-
-$('#example').onclick = () => replaceDraft(demo, 'Replace your draft with the example?', 'Example loaded.');
-$('#clear').onclick = () => replaceDraft(blank, 'Clear your current page and links?', 'Blank draft ready.');
-
-function download(content, name, type) {
-  if (navigator.userAgent.endsWith(' FounderLinksStudioAndroid')) {
-    return window.prompt('founder-links-save', JSON.stringify({
-      content, name, type: type.split(';')[0],
-    })) === 'opened';
-  }
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
+$("#example").onclick = () =>
+  replaceDraft(
+    demo,
+    "Replace your draft with the example? Save a JSON backup first if you want to keep it.",
+    "Example loaded.",
+  );
+$("#clear").onclick = () =>
+  replaceDraft(
+    blank,
+    "Clear your current résumé and links? Save a JSON backup first if you want to keep it.",
+    "Blank draft ready.",
+  );
+function download(content, name, type, requiresPack = false) {
+  if (navigator.userAgent.endsWith(" FounderLinksStudioAndroid"))
+    return (
+      window.prompt(
+        "founder-links-save",
+        JSON.stringify({
+          content,
+          name,
+          type: type.split(";")[0],
+          requiresPack,
+        }),
+      ) === "opened"
+    );
+  const url = URL.createObjectURL(new Blob([content], { type })),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }
-
-$('#download').onclick = () => {
-  const started = download(page(data), 'my-links.html', 'text/html;charset=utf-8');
-  const omitted = data.links.filter((link) => !safeURL(link.url)).length;
-  const hidden = data.settings.hideExplicit ? data.links.filter((link) => link.explicit).length : 0;
-  if (!started) {
-    announce('Could not open the save dialog.');
+$("#download").onclick = () => {
+  if (packLocked()) {
+    announce(
+      "This selection is a Profile Pack preview. Use the free Essential export, or buy/restore the pack.",
+    );
     return;
   }
-  announce('Page ready to save.' + (omitted ? ' Invalid or empty URLs were excluded.' : '')
-    + (hidden ? ' Links marked explicit were excluded.' : ''));
+  const started = download(
+    page(data),
+    "my-links.html",
+    "text/html;charset=utf-8",
+    packSelected(),
+  );
+  announce(
+    started
+      ? "HTML ready to save. This saves a file; it does not publish a public page. Invalid URLs" +
+          (data.settings.hideExplicit ? " and links marked explicit" : "") +
+          " are excluded."
+      : "Could not open the save dialog.",
+  );
 };
-$('#save-data').onclick = () => {
-  const started = download(JSON.stringify(data, null, 2), 'founder-links-data.json', 'application/json');
-  announce(started ? 'Data ready to save.' : 'Could not open the save dialog.');
+$("#save-free").onclick = () => {
+  const freeDraft = { ...data, layout: "free", iconSet: "custom" };
+  announce(
+    download(page(freeDraft), "my-links.html", "text/html;charset=utf-8")
+      ? "Free Essential HTML ready to save, using your preserved custom symbols. Your selected preview and draft have not changed."
+      : "Could not open the save dialog.",
+  );
 };
-$('#import').onchange = async ({ target }) => {
+$("#save-data").onclick = () =>
+  announce(
+    download(
+      JSON.stringify(data, null, 2),
+      "founder-links-data.json",
+      "application/json",
+    )
+      ? "JSON backup ready to save. It includes all links, including explicit labels."
+      : "Could not open the save dialog.",
+  );
+$("#import").onchange = async ({ target }) => {
   const file = target.files[0];
   if (!file) return;
   try {
-    if (file.size > 1000000) throw new Error('File exceeds size limit');
+    if (file.size > 2000000) throw Error();
     const imported = readDraft(JSON.parse(await file.text()));
-    if (!imported) throw new Error('Invalid data');
+    if (!imported) throw Error();
+    if (!confirm("Replace your current draft with this backup?")) return;
     data = imported;
     render();
-    announce('Your data was imported.');
+    form.elements.name.focus();
+    announce("Backup imported.");
   } catch {
-    announce('Could not import this file. Choose a valid Founder Links data export.');
+    announce(
+      "Could not import this file. Choose a valid Founder Links JSON backup (up to 2 MB).",
+    );
   } finally {
-    target.value = '';
+    target.value = "";
   }
 };
+$("#show-preview").onclick = () => {
+  $("#preview-title").focus();
+  $("#preview-title").scrollIntoView({ block: "start" });
+};
+// One document scroll surface. Hide the phone action while editing so it cannot cover the keyboard.
+function keyboardState() {
+  document.body.classList.toggle(
+    "typing",
+    document.activeElement?.matches("input,textarea,select") || false,
+  );
+}
+document.addEventListener("focusin", keyboardState);
+document.addEventListener("focusout", () => setTimeout(keyboardState, 0));
+let scrollTimer;
+window.addEventListener(
+  "scroll",
+  () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      try {
+        sessionStorage.setItem("studio-scroll", String(window.scrollY));
+      } catch {}
+    }, 120);
+  },
+  { passive: true },
+);
+window.addEventListener("pagehide", () => {
+  try {
+    sessionStorage.setItem("studio-scroll", String(window.scrollY));
+  } catch {}
+});
 render();
+// Native incoming shares are staged for explicit confirmation, never silently merged.
+window.offerSharedURL = (value) => {
+  if (!/^https?:/i.test(value) || !safeURL(value)) return;
+  $("#shared-url").textContent = value;
+  $("#incoming-share").hidden = false;
+  $("#accept-share").focus();
+  announce("A shared URL is ready. Add it to your draft or dismiss it.");
+};
+$("#accept-share").onclick = () => {
+  add("links", {
+    group: "Links",
+    title: "Shared link",
+    description: "",
+    url: $("#shared-url").textContent,
+    icon: "↗",
+    explicit: false,
+  });
+  $("#incoming-share").hidden = true;
+};
+$("#dismiss-share").onclick = () => {
+  $("#incoming-share").hidden = true;
+  $("#add").focus();
+};
+
+if (isAndroid) billingAction("status");
