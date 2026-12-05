@@ -10,7 +10,7 @@
 <body>
   <a class="skip" href="#editor-title">Skip to editor</a>
   <header class="top">
-    <div><h1>Founder Links Studio</h1><p>Build a link page you can take anywhere.</p></div>
+    <div><h1>Founder Links Studio</h1><p>Build a digital résumé you can take anywhere.</p></div>
     <button id="show-settings" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
   </header>
   <main>
@@ -20,9 +20,10 @@
         <label>Theme<select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <label>Text size<select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="xl">Extra large</option></select></label>
         <label class="choice"><input type="checkbox" id="contrast"> Increase contrast</label>
+        <label class="choice"><input type="checkbox" id="hide-explicit"> Exclude links marked explicit from the page</label>
         <label>Page accent <input name="accent" id="accent" type="color"></label>
       </div>
-      <p>These settings apply to the editor and your exported page, except the accent, which styles the page. A readable accent is used when your chosen color has too little contrast.</p>
+      <p>These settings apply to the editor and your exported page, except the accent, which styles the page. A readable accent is used when needed. The explicit filter uses your labels and does not inspect linked sites.</p>
       <button id="close-settings" type="button">Close settings</button>
     </section>
     <div class="workspace">
@@ -36,8 +37,11 @@
             <label>Location or label<input name="eyebrow" maxlength="80"></label>
             <label>Name<input name="name" maxlength="100"></label>
             <label>Headline<input name="headline" maxlength="160"></label>
+            <label>About<textarea name="about" maxlength="300" rows="3"></textarea></label>
           </div>
           <div class="section-head"><h3>Links</h3><button type="button" id="add">Add link</button></div>
+          <div class="actions"><label>Platform or résumé preset<select id="platform"><option value="">Choose a preset</option></select></label><button type="button" id="add-preset">Add preset</button></div>
+          <p>Paste your own URL for any platform. Use initials, a symbol, or an emoji for the icon.</p>
           <div id="links"></div>
         </form>
         <div class="actions">
@@ -55,6 +59,6 @@
       </section>
     </div>
   </main>
-  <footer><a href="https://devon-tyler.com/">Ask about a custom website</a></footer>
+  <footer><a href="https://devon-tyler.com/">Ask about a custom website</a> · <a href="privacy.html">Privacy</a></footer>
 </body>
 </html>

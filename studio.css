@@ -41,14 +41,14 @@ fieldset { margin: 0 0 1rem; }
 legend, label { font-weight: 600; }
 label { display: block; }
 .choice { display: flex; gap: .6rem; align-items: center; }
-input, select, button { font: inherit; color: inherit; }
-input:not([type="checkbox"]), select { display: block; width: 100%; margin-top: .35rem; }
-button, input, select { min-height: 44px; border: 1px solid var(--border); border-radius: .45rem; background: var(--bg); padding: .5rem .7rem; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input:not([type="checkbox"]), select, textarea { display: block; width: 100%; margin-top: .35rem; }
+button, input, select, textarea { min-height: 44px; border: 1px solid var(--border); border-radius: .45rem; background: var(--bg); padding: .5rem .7rem; }
 input[type="checkbox"] { min-height: unset; inline-size: 1.25rem; block-size: 1.25rem; }
 button { cursor: pointer; }
 button[aria-disabled="true"] { cursor: default; }
 .primary { background: var(--ink); color: var(--bg); }
-.actions, .link-controls { display: flex; flex-wrap: wrap; align-items: start; gap: .6rem; }
+.actions, .link-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
 .link-controls { margin-top: .8rem; }
 .file-label { max-width: 100%; }
 #message { min-height: 1.5em; margin-top: .75rem; }

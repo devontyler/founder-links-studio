@@ -1,0 +1,216 @@
+package com.evidtech.founderlinks;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowInsets;
+import android.webkit.JsPromptResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public final class MainActivity extends Activity {
+    private static final String HOME = "https://studio.invalid/index.html";
+    private static final String PRIVACY = "https://studio.invalid/privacy.html";
+    private static final String SAVE_PROMPT = "founder-links-save";
+    private static final int OPEN = 10;
+    private static final int SAVE = 11;
+    private WebView web;
+    private ValueCallback<Uri[]> importResult;
+    private String pendingContent;
+    private String pendingType;
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                var padding = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
+            }
+            return insets;
+        });
+        setContentView(web);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(true); // User-selected document from Android's picker.
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " FounderLinksStudioAndroid");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("https".equals(uri.getScheme()) && "studio.invalid".equals(uri.getAuthority())) {
+                    String file = uri.getPath();
+                    if ("/index.html".equals(file)) return asset("index.html", "text/html");
+                    if ("/privacy.html".equals(file)) return asset("privacy.html", "text/html");
+                    if ("/studio.css".equals(file)) return asset("studio.css", "text/css");
+                    if ("/app.js".equals(file)) return asset("app.js", "text/javascript");
+                }
+                return empty();
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (HOME.equals(url) || PRIVACY.equals(url) || url.startsWith(HOME + "#")
+                        || (!request.isForMainFrame() && "about:srcdoc".equals(url))) return false;
+                if (request.isForMainFrame() && request.hasGesture()
+                        && "https://devon-tyler.com/".equals(request.getUrl().toString())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                    } catch (ActivityNotFoundException exception) {
+                        notifyUser("No browser could open that link.");
+                    }
+                }
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message,
+                    String payload, JsPromptResult result) {
+                if (!HOME.equals(url) || !SAVE_PROMPT.equals(message)) {
+                    result.cancel();
+                    return true;
+                }
+                result.confirm(beginSave(payload) ? "opened" : "unavailable");
+                return true;
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                    FileChooserParams parameters) {
+                if (importResult != null) importResult.onReceiveValue(null);
+                importResult = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                picker.setType("*/*"); // JSON can also be labeled text/plain by document providers.
+                try {
+                    startActivityForResult(picker, OPEN);
+                } catch (ActivityNotFoundException exception) {
+                    importResult = null;
+                    callback.onReceiveValue(null);
+                    notifyUser("The Android file picker is unavailable.");
+                }
+                return true;
+            }
+        });
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
+        web.loadUrl(HOME);
+    }
+
+    @Override
+    @SuppressLint("GestureBackNavigation") // API 33+ uses the registered OnBackInvokedCallback.
+    public void onBackPressed() {
+        goBack();
+    }
+
+    private void goBack() {
+        if (web.canGoBack()) {
+            web.goBack();
+        } else {
+            finish();
+        }
+    }
+
+    private WebResourceResponse asset(String name, String type) {
+        try {
+            return new WebResourceResponse(type, "UTF-8", getAssets().open(name));
+        } catch (IOException exception) {
+            return empty();
+        }
+    }
+
+    private WebResourceResponse empty() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
+            new ByteArrayInputStream(new byte[0]));
+    }
+
+    private boolean beginSave(String payload) {
+        if (pendingContent != null || payload == null || payload.length() > 1_000_000) return false;
+        try {
+            JSONObject export = new JSONObject(payload);
+            String name = export.getString("name");
+            String mime = export.getString("type");
+            if (!("my-links.html".equals(name) && "text/html".equals(mime))
+                    && !("founder-links-data.json".equals(name) && "application/json".equals(mime))) return false;
+            pendingContent = export.getString("content");
+            pendingType = mime;
+            Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            picker.addCategory(Intent.CATEGORY_OPENABLE);
+            picker.setType(mime);
+            picker.putExtra(Intent.EXTRA_TITLE, name);
+            startActivityForResult(picker, SAVE);
+            return true;
+        } catch (JSONException | ActivityNotFoundException exception) {
+            pendingContent = null;
+            pendingType = null;
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (request == OPEN && importResult != null) {
+            ValueCallback<Uri[]> callback = importResult;
+            importResult = null;
+            callback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+        } else if (request == SAVE) {
+            String content = pendingContent;
+            String type = pendingType;
+            pendingContent = null;
+            pendingType = null;
+            if (uri == null || content == null) return;
+            try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
+                if (output == null) throw new IOException("No document stream");
+                output.write(content.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException | SecurityException exception) {
+                notifyUser("Could not save this file. Try a different location.");
+                return;
+            }
+            new AlertDialog.Builder(this).setMessage("File saved.")
+                .setPositiveButton("Share", (dialog, button) -> share(uri, type))
+                .setNegativeButton("Done", null).show();
+        }
+    }
+
+    private void share(Uri uri, String type) {
+        Intent share = new Intent(Intent.ACTION_SEND).setType(type)
+            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setClipData(ClipData.newRawUri("Founder Links export", uri));
+        try {
+            startActivity(Intent.createChooser(share, "Share your export"));
+        } catch (ActivityNotFoundException exception) {
+            notifyUser("No app is available to share this file.");
+        }
+    }
+
+    private void notifyUser(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+}

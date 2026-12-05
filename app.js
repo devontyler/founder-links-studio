@@ -1,8 +1,8 @@
 'use strict';
 
 const storageKey = 'founder-links-studio-v1';
-const defaults = { theme: 'system', size: 'standard', contrast: false };
-const blank = { eyebrow: '', name: '', headline: '', accent: '#d8bd80', links: [] };
+const defaults = { theme: 'system', size: 'standard', contrast: false, hideExplicit: true };
+const blank = { eyebrow: '', name: '', headline: '', about: '', accent: '#d8bd80', links: [] };
 const demo = {
   ...blank,
   eyebrow: 'INDEPENDENT CREATOR',
@@ -13,7 +13,25 @@ const demo = {
     { group: 'Find me online', title: 'Portfolio', description: 'Explore recent projects.', url: 'https://example.com/' },
   ],
 };
-const profileFields = ['eyebrow', 'name', 'headline'];
+const profileFields = ['eyebrow', 'name', 'headline', 'about'];
+const platforms = new Map([
+  ['Website', ['Portfolio', '↗']], ['Résumé / CV', ['Experience', 'CV']],
+  ['Selected project', ['Projects', '◆']], ['LinkedIn', ['Professional', 'in']],
+  ['GitHub', ['Projects', 'GH']], ['GitLab', ['Projects', 'GL']],
+  ['CodePen', ['Projects', 'CP']], ['Stack Overflow', ['Professional', 'SO']],
+  ['Behance', ['Portfolio', 'Bē']], ['Dribbble', ['Portfolio', 'Dr']],
+  ['Figma', ['Portfolio', 'Fi']], ['Substack', ['Writing', 'S']],
+  ['Medium', ['Writing', 'M']], ['YouTube', ['Video', '▶']],
+  ['TikTok', ['Video', '♪']], ['Twitch', ['Video', 'Tw']],
+  ['Vimeo', ['Video', 'V']], ['Instagram', ['Social', '◎']],
+  ['Facebook', ['Social', 'f']], ['Threads', ['Social', '@']],
+  ['Bluesky', ['Social', 'BS']], ['Mastodon', ['Social', 'M']],
+  ['X', ['Social', 'X']], ['Discord', ['Community', 'DC']],
+  ['WhatsApp', ['Contact', 'WA']], ['Telegram', ['Contact', 'TG']],
+  ['Email', ['Contact', '✉']], ['Spotify', ['Music', '♫']],
+  ['Apple Music', ['Music', '♪']], ['Bandcamp', ['Music', 'BC']],
+  ['SoundCloud', ['Music', 'SC']], ['LANDR', ['Music', 'L']],
+]);
 const linkFields = { group: 'Section', title: 'Title', description: 'Description', url: 'Link URL' };
 const $ = (selector) => document.querySelector(selector);
 const form = $('#editor');
@@ -23,19 +41,23 @@ function preferences(value) {
     theme: ['system', 'light', 'dark'].includes(value?.theme) ? value.theme : defaults.theme,
     size: ['standard', 'large', 'xl'].includes(value?.size) ? value.size : defaults.size,
     contrast: value?.contrast === true,
+    hideExplicit: value?.hideExplicit !== false,
   };
 }
 
 function readDraft(value) {
   if (!value || !/^#[0-9a-f]{6}$/i.test(value.accent)
-      || !profileFields.every((key) => typeof value[key] === 'string' && value[key].length <= 300)
+      || !profileFields.filter((key) => key !== 'about').every((key) => typeof value[key] === 'string' && value[key].length <= 300)
       || !Array.isArray(value.links) || value.links.length > 100) return null;
   if (!value.links.every((link) => link && Object.keys(linkFields).every(
     (key) => typeof link[key] === 'string' && link[key].length <= 2000,
   ))) return null;
   return {
     eyebrow: value.eyebrow, name: value.name, headline: value.headline, accent: value.accent,
-    links: value.links.map(({ group, title, description, url }) => ({ group, title, description, url })),
+    about: typeof value.about === 'string' ? value.about.slice(0, 300) : '',
+    links: value.links.map(({ group, title, description, url, icon, explicit }) => ({
+      group, title, description, url, icon: typeof icon === 'string' ? icon.slice(0, 16) : '', explicit: explicit === true,
+    })),
     settings: preferences(value.settings),
   };
 }
@@ -88,6 +110,7 @@ function page(draft, preview = false) {
   const darkAccent = readableAccent(accent, ['#101217', '#1d222a'], '#a9d3ff');
   const groups = new Map();
   for (const link of draft.links) {
+    if (settings.hideExplicit && link.explicit) continue;
     const name = link.group.trim() || 'Links';
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(link);
@@ -95,7 +118,8 @@ function page(draft, preview = false) {
   const sections = [...groups].map(([group, links]) => {
     const cards = links.map((link) => {
       const url = safeURL(link.url);
-      const content = '<strong>' + escape(link.title.trim() || 'Untitled link') + '</strong>'
+      const icon = link.icon?.trim() ? '<span class="symbol" aria-hidden="true">' + escape(link.icon.trim()) + '</span>' : '';
+      const content = icon + '<strong>' + escape(link.title.trim() || 'Untitled link') + '</strong>'
         + (link.description ? '<small>' + escape(link.description) + '</small>' : '')
         + (!url && preview ? '<small>Add a valid link URL</small>' : '');
       if (preview) return '<div class="card">' + content + '</div>';
@@ -127,10 +151,12 @@ p,small{color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
 .card{display:block;min-height:44px;padding:.85rem;border:1px solid var(--line);border-radius:.65rem;background:var(--card);color:var(--ink)}
 a.card strong{color:var(--accent);text-decoration:underline}
+.symbol{display:inline-block;margin-inline-end:.55em;font-weight:700;color:var(--accent)}
+.about{white-space:pre-line}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 small{display:block;margin-top:.25rem}
 </style></head><body><main><header>${draft.eyebrow ? '<p class="label">' + escape(draft.eyebrow) + '</p>' : ''}
-<h1>${title}</h1>${draft.headline ? '<p>' + escape(draft.headline) + '</p>' : ''}</header>${sections}</main></body></html>`;
+<h1>${title}</h1>${draft.headline ? '<p>' + escape(draft.headline) + '</p>' : ''}</header>${draft.about ? '<p class="about">' + escape(draft.about) + '</p>' : ''}${sections}</main></body></html>`;
 }
 
 function announce(message) {
@@ -154,11 +180,13 @@ function renderLinks() {
     const fields = Object.entries(linkFields).map(([key, label]) =>
       '<label>' + label + '<input maxlength="' + (key === 'url' ? 2000 : 300) + '" data-field="'
       + key + '" value="' + escape(link[key]) + '"></label>').join('');
+    const icon = '<label>Icon or symbol<input maxlength="16" data-field="icon" value="' + escape(link.icon || '') + '"></label>';
+    const explicit = '<label class="choice"><input type="checkbox" data-field="explicit"' + (link.explicit ? ' checked' : '') + '> Mark as explicit</label>';
     const controls = [['up', 'Move up', index === 0], ['down', 'Move down', index === data.links.length - 1], ['remove', 'Remove', false]]
       .map(([action, label, unavailable]) => '<button type="button" data-action="' + action
         + '" aria-label="' + label + ' link ' + (index + 1) + '" aria-disabled="' + unavailable + '">' + label + '</button>').join('');
     return '<fieldset data-index="' + index + '"><legend>Link ' + (index + 1)
-      + '</legend><div class="fields">' + fields + '</div><div class="link-controls">' + controls + '</div></fieldset>';
+      + '</legend><div class="fields">' + fields + icon + explicit + '</div><div class="link-controls">' + controls + '</div></fieldset>';
   }).join('');
 }
 
@@ -167,6 +195,7 @@ function render() {
   $('#theme').value = data.settings.theme;
   $('#text-size').value = data.settings.size;
   $('#contrast').checked = data.settings.contrast;
+  $('#hide-explicit').checked = data.settings.hideExplicit;
   $('#accent').value = data.accent;
   renderLinks();
   update();
@@ -175,7 +204,7 @@ function render() {
 form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('input', ({ target }) => {
   if (target.dataset.field) {
-    data.links[Number(target.closest('fieldset').dataset.index)][target.dataset.field] = target.value;
+    data.links[Number(target.closest('fieldset').dataset.index)][target.dataset.field] = target.type === 'checkbox' ? target.checked : target.value;
   } else if (profileFields.includes(target.name)) {
     data[target.name] = target.value;
   }
@@ -201,16 +230,30 @@ $('#links').addEventListener('click', ({ target }) => {
   }
 });
 
-$('#add').addEventListener('click', () => {
+function addLink(title = '', group = '', icon = '') {
   if (data.links.length >= 100) {
     announce('You can add up to 100 links.');
     return;
   }
-  data.links.push({ group: '', title: '', description: '', url: '' });
+  data.links.push({ group, title, description: '', url: '', icon, explicit: false });
   renderLinks();
   update();
   $('[data-index="' + (data.links.length - 1) + '"] [data-field="title"]').focus();
   announce('Link added.');
+}
+
+$('#add').addEventListener('click', () => addLink());
+const platformSelect = $('#platform');
+for (const name of platforms.keys()) platformSelect.add(new Option(name, name));
+$('#add-preset').addEventListener('click', () => {
+  const name = platformSelect.value;
+  if (!platforms.has(name)) {
+    platformSelect.focus();
+    announce('Choose a platform or résumé preset.');
+    return;
+  }
+  const [group, icon] = platforms.get(name);
+  addLink(name, group, icon);
 });
 
 const settingsPanel = $('#settings');
@@ -228,6 +271,7 @@ settingsPanel.addEventListener('keydown', (event) => {
 settingsPanel.addEventListener('input', () => {
   data.settings = preferences({
     theme: $('#theme').value, size: $('#text-size').value, contrast: $('#contrast').checked,
+    hideExplicit: $('#hide-explicit').checked,
   });
   data.accent = $('#accent').value;
   update();
@@ -235,7 +279,7 @@ settingsPanel.addEventListener('input', () => {
 
 function replaceDraft(template, prompt, message) {
   if (!confirm(prompt)) return;
-  data = { ...structuredClone(template), settings: data.settings };
+  data = { ...structuredClone(template), accent: data.accent, settings: data.settings };
   render();
   form.elements.name.focus();
   announce(message);
@@ -245,22 +289,34 @@ $('#example').onclick = () => replaceDraft(demo, 'Replace your draft with the ex
 $('#clear').onclick = () => replaceDraft(blank, 'Clear your current page and links?', 'Blank draft ready.');
 
 function download(content, name, type) {
+  if (navigator.userAgent.endsWith(' FounderLinksStudioAndroid')) {
+    return window.prompt('founder-links-save', JSON.stringify({
+      content, name, type: type.split(';')[0],
+    })) === 'opened';
+  }
   const url = URL.createObjectURL(new Blob([content], { type }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = name;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
 
 $('#download').onclick = () => {
-  download(page(data), 'my-links.html', 'text/html;charset=utf-8');
+  const started = download(page(data), 'my-links.html', 'text/html;charset=utf-8');
   const omitted = data.links.filter((link) => !safeURL(link.url)).length;
-  announce(omitted ? 'Page downloaded. Invalid or empty URLs were omitted.' : 'Page downloaded.');
+  const hidden = data.settings.hideExplicit ? data.links.filter((link) => link.explicit).length : 0;
+  if (!started) {
+    announce('Could not open the save dialog.');
+    return;
+  }
+  announce('Page ready to save.' + (omitted ? ' Invalid or empty URLs were excluded.' : '')
+    + (hidden ? ' Links marked explicit were excluded.' : ''));
 };
 $('#save-data').onclick = () => {
-  download(JSON.stringify(data, null, 2), 'founder-links-data.json', 'application/json');
-  announce('Data exported.');
+  const started = download(JSON.stringify(data, null, 2), 'founder-links-data.json', 'application/json');
+  announce(started ? 'Data ready to save.' : 'Could not open the save dialog.');
 };
 $('#import').onchange = async ({ target }) => {
   const file = target.files[0];
