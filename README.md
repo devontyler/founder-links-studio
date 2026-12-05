@@ -1,39 +1,52 @@
 # Founder Links Studio
 
-A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Build a digital résumé with a short bio and sections for work, projects, and profiles. Preview the page and download a single HTML file to host on your own infrastructure.
+Build a digital résumé you can create, keep and publish on your terms. The offline browser editor has no production dependencies, account, tracking, checkout or hosted service. This is a review build by [Devon Tyler Barber](https://github.com/devontyler).
 
-## Start
+## Try it
 
-Open `index.html` in a modern browser. No build step, account, server, external libraries, or tracking is required. Add links using full `https://` or `http://` URLs, `mailto:` addresses, or `tel:` numbers. Export your data as JSON to keep a backup or move between devices; import it to resume editing. Download the HTML page and upload it to any static web host.
+Open `index.html` in a modern browser, or serve this directory with `python3 -m http.server 3000`. Start blank, or choose **Load example** to explore synthetic content. Drafts save in local browser storage. Save JSON backups because browser/app data can be cleared. Android bundles the same five web files; see [Android](android/README.md).
 
-The editor stores drafts in your browser's local storage. Browser storage may be cleared or unavailable, so export a backup. Preview cards are read-only; links work in the exported file. New users start with a blank draft. Choose **Load example** to try a sample, or **Start blank** to clear the page while keeping your display settings. Links with invalid or empty URLs are omitted from the downloaded page.
+The free Essential layout supports a name, headline, about text and editable sections for experience, education, projects, skills, services and more. Add, move and remove résumé items and links without dragging. Link presets fill a label, section and editable symbol; paste a full HTTP(S), mailto: or tel: URL. The 54 presets never connect an account. Entries do not need a URL; links with empty/invalid URLs remain in JSON but are excluded from HTML and preview.
 
-## Build a digital résumé
+On phones the main **Preview résumé** action sits at bottom center, with safe-area padding and hidden while editing. The whole document, including an auto-sized preview, uses one scrolling surface. Keyboard controls, labels, focus recovery and status announcements are implemented. Light/dark/device theme, contrast and larger text remain free. Automated accessibility checks pass; actual TalkBack/device validation is still pending.
 
-Add a custom link or choose a preset for popular professional, creator, social, music, and messaging platforms. Each preset fills in a label, section, and symbol. Paste your own profile URL and replace the symbol with initials, a character, or an emoji if you prefer. Presets are link shortcuts and require no account connection.
+## Profile Pack evaluation
 
-Mark a card **explicit** to exclude it from preview and HTML export by default. Settings let you include marked cards again. JSON backups preserve all cards and their labels, including hidden cards. The editor does not inspect or classify destinations.
+One optional pack is proposed, containing three distinct layouts:
 
-## Appearance and accessibility
+- **Professional Résumé**: editorial type, section rail and compact links; collapses to a single column on small screens.
+- **Creator Portfolio**: bold framed identity, project panels and large link cards.
+- **Independent Business Card**: centered compact identity and rounded contact rows before supporting résumé details.
 
-Open **Settings** to match your device theme or select light or dark, enlarge text, increase contrast, and choose a page accent. The editor remembers your preferences locally. Downloads and JSON backups carry those preferences with them, including the device setting if selected. The page substitutes a readable accent when the selected color has insufficient contrast.
+Try layouts with your own content before any purchase. Outline, solid and monogram sets coordinate links while preserving custom symbols. Save up to 12 named accent/icon brand presets; JSON carries them across imports. The Essential layout and free exports remain available.
 
-Use the skip link to jump to the editor. You can add, move, and remove cards with the keyboard. The editor announces those changes and keeps focus near the card you were editing.
+**Nothing is for sale in this build.** All pack options and preview HTML exports are evaluation capabilities, not a paid entitlement. No unlock flag, product activation, Stripe or billing SDK is included. `profile_pack` is the proposed non-consumable Android product; see [purchase status](docs/PURCHASE-STATUS.md) for every unrun test scenario.
 
-## Android
+## Save, back up, publish
 
-The Android project bundles the same offline editor. See [Android build and testing instructions](android/README.md) for the first device build.
+**Save HTML** produces a standalone file with inline CSS and original inline geometry/text icons. Preview uses exactly that document; only editor-side events prevent link navigation. Open saved HTML separately to follow links. System font, larger text, contrast, accent and layout travel with the file. Printing from a browser uses a simple print stylesheet.
 
-## Scope
+**Save JSON backup** keeps résumé entries, all links (including explicit labels), settings, layouts, custom symbols and brand presets. Unversioned backups from the original editor import into Essential without losing links; new backups use schema version 2. Unknown future layouts fall back to Essential. Import asks before replacing a draft and rejects malformed/oversized files. Older app versions are not promised to understand new fields.
 
-This is a static single-user starter, not a hosted account service. It does not include payments, databases, analytics, user accounts, custom-domain provisioning, or a managed hosting platform. The downloaded HTML can be edited and styled as a starting point for a custom site. Colors and content are editable in the studio; broader styling can be changed in `app.js`.
+Marking a link **explicit** excludes it from preview/HTML by default. Settings can opt in to including it. JSON always preserves it. This is user-controlled labeling, not classification of a destination; see [filter research](docs/INTEGRATIONS.md#stronger-explicit-link-filtering-opt-in-research).
 
-## License and custom work
+Saving or sharing a file **does not publish a public page**. Review HTML first; upload only the reviewed file as `index.html` to a static host you choose. Keep JSON private. The in-app guide explains the difference. [Integration comparison](docs/INTEGRATIONS.md) covers self-hosting, guided static upload, proposed Evident hosting/custom domains, APIs and payment alternatives with docs, costs, accounts and data flows. No hosting enrollment or commitment was made.
 
-See [LICENSE](LICENSE) for the proposed noncommercial terms. Commercial reuse requires separate written permission. The sample identity and links are placeholders.
+## Development and verification
 
-Want a link page styled for your business or built into an existing website? [Get in touch through my personal site](https://devon-tyler.com/).
+Use Node 22.12+ for tests. Browser checks need Chromium (`CHROMIUM_PATH` can override `/usr/bin/chromium`) and a local server:
 
-## Development
+```sh
+npm ci
+npm test
+python3 -m http.server 3000
+# In another terminal:
+npm run test:browser
+node tests/public-inventory.cjs
+```
 
-Files: `index.html`, `studio.css`, and `app.js`. The code uses browser platform APIs and has no production dependencies. Serve locally with `python3 -m http.server` if preferred. Run `node --check app.js` to check JavaScript syntax.
+Browser checks download actual HTML/JSON, compare preview/export markup and geometry, sweep narrow/large-text layouts, scan accessibility with axe, exercise keyboard editing, restore scroll/drafts, import original backups and export offline. Test output and synthetic screenshots go in ignored `test-results/`. Cloud Chromium disallows `file://`, so standalone files are reopened over local HTTP; native file opening requires the device protocol. See [verification](docs/VERIFICATION.md), [public file inventory and rights](docs/PUBLIC-FILES.md), and [Play checklist](docs/PLAY-CHECKLIST.md).
+
+## License and status
+
+The existing [proposed noncommercial LICENSE](LICENSE) is unchanged. Original geometry and neutral text icons introduce no third-party artwork or font downloads. Commercial pack distribution and users' commercial output rights need publisher clarification before a commercial launch; this review build does not change ownership or licensing terms. No proprietary Evident source, customer data, internal links, credentials, signing keys or other product code belongs here.

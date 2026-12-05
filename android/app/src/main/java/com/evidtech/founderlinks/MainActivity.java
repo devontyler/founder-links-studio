@@ -36,10 +36,16 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> importResult;
     private String pendingContent;
     private String pendingType;
+    private String pendingSharedURL;
+    private boolean editorReady;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) {
+            pendingSharedURL = state.getString("sharedURL");
+        }
+        readShare(getIntent());
         web = new WebView(this);
         web.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
@@ -64,9 +70,21 @@ public final class MainActivity extends Activity {
                     if ("/index.html".equals(file)) return asset("index.html", "text/html");
                     if ("/privacy.html".equals(file)) return asset("privacy.html", "text/html");
                     if ("/studio.css".equals(file)) return asset("studio.css", "text/css");
+                    if ("/core.js".equals(file)) return asset("core.js", "text/javascript");
                     if ("/app.js".equals(file)) return asset("app.js", "text/javascript");
                 }
                 return empty();
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                editorReady = false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                editorReady = isEditorURL(url);
+                if (editorReady) offerShare();
             }
 
             @Override
@@ -74,14 +92,6 @@ public final class MainActivity extends Activity {
                 String url = request.getUrl().toString();
                 if (HOME.equals(url) || PRIVACY.equals(url) || url.startsWith(HOME + "#")
                         || (!request.isForMainFrame() && "about:srcdoc".equals(url))) return false;
-                if (request.isForMainFrame() && request.hasGesture()
-                        && "https://devon-tyler.com/".equals(request.getUrl().toString())) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
-                    } catch (ActivityNotFoundException exception) {
-                        notifyUser("No browser could open that link.");
-                    }
-                }
                 return true;
             }
         });
@@ -89,7 +99,7 @@ public final class MainActivity extends Activity {
             @Override
             public boolean onJsPrompt(WebView view, String url, String message,
                     String payload, JsPromptResult result) {
-                if (!HOME.equals(url) || !SAVE_PROMPT.equals(message)) {
+                if (!isEditorURL(url) || !SAVE_PROMPT.equals(message)) {
                     result.cancel();
                     return true;
                 }
@@ -123,6 +133,47 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        readShare(intent);
+        if (pendingSharedURL != null) {
+            if (editorReady) offerShare();
+            else web.loadUrl(HOME);
+        }
+    }
+
+    private boolean isEditorURL(String url) {
+        return HOME.equals(url) || (url != null && url.startsWith(HOME + "#"));
+    }
+
+    private void readShare(Intent intent) {
+        if (!Intent.ACTION_SEND.equals(intent.getAction()) || !"text/plain".equals(intent.getType())) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.length() > 10_000) return;
+        // Accept one complete HTTP(S) URL, or the first URL in a browser's shared text.
+        var match = java.util.regex.Pattern.compile("https?://[^\\s<>\"]+", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text);
+        if (match.find()) {
+            String url = match.group();
+            Uri uri = Uri.parse(url);
+            if (uri.getHost() != null && url.length() <= 2000) pendingSharedURL = url;
+        }
+        intent.removeExtra(Intent.EXTRA_TEXT); // Do not re-offer on activity recreation.
+    }
+
+    private void offerShare() {
+        if (pendingSharedURL == null) return;
+        String script = "window.offerSharedURL && window.offerSharedURL(" + JSONObject.quote(pendingSharedURL) + ")";
+        web.evaluateJavascript(script, null);
+        pendingSharedURL = null;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("sharedURL", pendingSharedURL);
+    }
+
+    @Override
     @SuppressLint("GestureBackNavigation") // API 33+ uses the registered OnBackInvokedCallback.
     public void onBackPressed() {
         goBack();
@@ -150,7 +201,7 @@ public final class MainActivity extends Activity {
     }
 
     private boolean beginSave(String payload) {
-        if (pendingContent != null || payload == null || payload.length() > 1_000_000) return false;
+        if (pendingContent != null || payload == null || payload.length() > 2_000_000) return false;
         try {
             JSONObject export = new JSONObject(payload);
             String name = export.getString("name");

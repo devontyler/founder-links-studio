@@ -1,4 +1,12 @@
-.DS_Store
 node_modules/
+test-results/
+android/.gradle/
+android/.android/
+android/local.properties
+android/app/build/
+*.jks
+*.keystore
+.env*
+.DS_Store
 *.log
 founder-links-data.json
