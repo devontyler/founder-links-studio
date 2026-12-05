@@ -26,6 +26,7 @@ const expected = [
   "docs/PLAY-CHECKLIST.md",
   "docs/PUBLIC-FILES.md",
   "docs/PURCHASE-STATUS.md",
+  "docs/PLAY-PUBLISHING.md",
   "docs/VERIFICATION.md",
   "tests/browser.cjs",
   "tests/core.test.cjs",

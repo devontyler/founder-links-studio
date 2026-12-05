@@ -15,7 +15,7 @@ The PR's implementation commit is the revision under test; any following evidenc
 
 ## Android build evidence
 
-Gradle 8.13, Android SDK/Build Tools 36.0.0, temporary full JDK 17. `:app:lintDebug :app:assembleDebug :app:bundleRelease` completed successfully. Debug APK and unsigned release AAB built for `0.2.0-preview` / version code 2. Tools/caches stayed outside tracked source. Default debug key is development-only, never a release upload key.
+Gradle 8.13, Android SDK/Build Tools 36.0.0, temporary full JDK 17. `:app:lintDebug :app:assembleDebug :app:bundleRelease` completed successfully. The initial review build was `0.2.0-preview` / version code 2. The requested publishing candidate is now `0.9` / version code 9, rebuilt with the same runtime functionality. Tools/caches stayed outside tracked source. Default debug key is development-only, never a release upload key.
 
 Lint has no errors. Remaining warnings concern the deliberately retained baseline Android Gradle Plugin version and the JavaScript-enabled offline WebView. JavaScript is required by the editor; only bundled allowlisted assets load, external requests/navigation are blocked, and interpolated user text/URLs are escaped. Plugin upgrades are a separate build-tool change. The older-API backup warning is addressed by explicitly disabling `fullBackupContent`, alongside no draft backup rules.
 
@@ -29,11 +29,15 @@ Standalone files were reopened over local HTTP because managed Cloud Chromium bl
 
 Screenshots, HTML/JSON exports, logs, APK and AAB are local ignored verification artifacts, not public release attachments. The PR provides code plus reproducible tests, integration decisions, provenance/inventory and the remaining submission checklist. Publisher must complete real-device and purchase evidence before enabling a sale; alternatively a free-only release can proceed through its own device/store review.
 
-## Local artifact integrity
+## Local artifact integrity — version 0.9
 
-Both archive inventories were opened and compared: each contains exactly the five allowlisted web assets matching source, no signing keystore or JSON backup. The AAB also includes standard D8 JSON build metadata. APK manifest dump requests no permissions; `jarsigner -verify` confirms the release AAB is unsigned.
+The 0.9 candidate passed lintDebug, assembleDebug and bundleRelease, all 8 model tests and the 27-file public inventory check. The APK manifest was read back: application ID com.evidtech.founderlinks, versionName 0.9, versionCode 9, targetSdk 36. Runtime web source is unchanged from the browser-tested implementation above, so that browser matrix remains applicable. Version changes alone do not constitute new device or Play purchase evidence.
+
+Both archive inventories were opened and compared: each contains exactly the five allowlisted web assets matching source, no signing keystore or JSON backup. The AAB also includes standard D8 JSON build metadata. The APK is development-signed; the release AAB remains unsigned and has not been uploaded to Play.
 
 | Artifact | Bytes | SHA-256 |
 | --- | --- | --- |
-| `app-debug.apk` | 40709 | `fbda76d4549801ba5885383239e9fba38f7e614ce91618cac2f4ae95d3da2a70` |
-| `app-release.aab` | 28247 | `d2801f671d3d736e24d15da672abd2142db55cbc807840c10bb76e64fe247a89` |
+| `app-debug.apk` | 34062 | `d8568547cac59870a92bf08a6ff8600835a1f908324ad80023714c598e01ecf8` |
+| `app-release.aab` | 28239 | `285256bf4440b6a2efe0dec94ccec1f174773e5a16e6e49852fd4f13a88fc329` |
+
+The publisher selected Organization ownership by Evident Technologies LLC for registration. No account creation, terms acceptance, payment, identity verification or publication has been confirmed. See `PLAY-PUBLISHING.md` for the prepared profile/listing and remaining registration/release steps.

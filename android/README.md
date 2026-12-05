@@ -1,6 +1,6 @@
 # Android review build
 
-Version `0.2.0-preview` / code 2 bundles `index.html`, `studio.css`, `core.js`, `app.js`, and `privacy.html`. The wrapper has no INTERNET permission, billing SDK, account connection or external payment link. Public web requests are blocked; the editor and privacy document are served from bundled assets at a reserved `.invalid` origin.
+Version `0.9` / code 9 bundles `index.html`, `studio.css`, `core.js`, `app.js`, and `privacy.html`. The wrapper has no INTERNET permission, billing SDK, account connection or external payment link. Public web requests are blocked; the editor and privacy document are served from bundled assets at a reserved `.invalid` origin.
 
 The Android document picker imports JSON with `ACTION_OPEN_DOCUMENT` and saves HTML/JSON with `ACTION_CREATE_DOCUMENT`. After a successful write, Share uses the returned content URI, ClipData and temporary read permission. Cancel does not overwrite the draft. A pending export interrupted by process death must be retried; local draft content remains saved.
 

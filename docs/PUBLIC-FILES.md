@@ -1,6 +1,6 @@
 # Public file and asset review
 
-Only this application's source, synthetic examples/tests, public documentation, dependency lockfile and Android resources belong in the public PR. `tests/public-inventory.cjs` checks the exact **26-file** inventory and checks staged Android assets byte-for-byte against the five web sources when built. It also checks for common key/token patterns and private-address URLs. Pattern scanning is a useful check, not a guarantee against every secret; source and artifact inventories require human review too.
+Only this application's source, synthetic examples/tests, public documentation, dependency lockfile and Android resources belong in the public PR. `tests/public-inventory.cjs` checks the exact **27-file** inventory and checks staged Android assets byte-for-byte against the five web sources when built. It also checks for common key/token patterns and private-address URLs. Pattern scanning is a useful check, not a guarantee against every secret; source and artifact inventories require human review too.
 
 | Public files | Purpose / rights |
 | --- | --- |
@@ -12,7 +12,7 @@ Only this application's source, synthetic examples/tests, public documentation, 
 | `android/app/src/main/AndroidManifest.xml` | Local activity and plain-text Share entry point; no network/storage permission |
 | `android/app/src/main/java/com/evidtech/founderlinks/MainActivity.java` | Offline WebView, bounded document save and URL Share handling |
 | `android/app/src/main/res/drawable/studio_icon.xml`, `android/app/src/main/res/xml/no_draft_backup.xml` | Existing vector launcher icon and no-cloud-backup policy |
-| `docs/INTEGRATIONS.md`, `docs/PURCHASE-STATUS.md`, `docs/PLAY-CHECKLIST.md`, `docs/VERIFICATION.md`, `docs/PUBLIC-FILES.md` | Public research, honest evidence/limits, release checklist |
+| `docs/INTEGRATIONS.md`, `docs/PURCHASE-STATUS.md`, `docs/PLAY-CHECKLIST.md`, `docs/VERIFICATION.md`, `docs/PUBLIC-FILES.md`, `docs/PLAY-PUBLISHING.md` | Public research, honest evidence/limits, release checklist |
 
 ## Premium asset provenance
 
