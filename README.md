@@ -1,6 +1,6 @@
 # Founder Links Studio
 
-A small, portable link-page builder for founders, creators, and independent people. Edit a profile, organize links into sections, preview the page, and download a single HTML file to host on your own infrastructure.
+A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Edit a profile, organize links into sections, preview the page, and download a single HTML file to host on your own infrastructure.
 
 ## Start
 
@@ -12,12 +12,12 @@ The editor stores drafts in your browser's local storage. Browser storage may be
 
 This is a static single-user starter, not a hosted account service. It does not include payments, databases, analytics, user accounts, custom-domain provisioning, or a managed hosting platform. The downloaded HTML can be edited and styled as a starting point for a custom site. Colors and content are editable in the studio; broader styling can be changed in `app.js`.
 
-## License and commercial work
+## License and custom work
 
-The proposed personal-use license is in `LICENSE`. It allows personal noncommercial use and modification; commercial use requires separate written permission. This is **source available**, not open source as defined by the Open Source Initiative. The license is a draft for the copyright owner to review before public release; it is not legal advice. The sample name and links are placeholders. No trademark rights are granted.
+See [LICENSE](LICENSE) for the proposed noncommercial terms. Commercial reuse requires separate written permission. The sample identity and links are placeholders.
 
-For commercial licensing, custom design or a complete website, contact [Evident Technologies](https://evidtech.com/). A paid build and any license terms should be agreed in writing before work begins.
+Want a link page styled for your business or built into an existing website? [Get in touch through my personal site](https://devon-tyler.com/).
 
 ## Development
 
-Files: `index.html`, `studio.css`, and `app.js`. The code uses browser platform APIs and has no production dependencies. Serve locally with `python3 -m http.server` if preferred. Run `node --check app.js` to check JavaScript syntax. Do not place secrets, customer data, or private assets in a public repository.
+Files: `index.html`, `studio.css`, and `app.js`. The code uses browser platform APIs and has no production dependencies. Serve locally with `python3 -m http.server` if preferred. Run `node --check app.js` to check JavaScript syntax.
