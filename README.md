@@ -1,3 +1,13 @@
+<!-- README-STUDIO:BEGIN -->
+
+<picture>
+  <img src="assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="1120">
+</picture>
+
+<p align="center"><a href="android/README.md">Android guide</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="LICENSE">License</a></p>
+
+<!-- README-STUDIO:END -->
+
 # Founder Links Studio
 
 Build a digital résumé you can create, keep and publish on your terms. The offline browser editor has no production dependencies, app account, tracking, web checkout or hosted service. Android now includes the official Play Billing SDK behind an activation switch that is off by default. This is a review build by [Devon Tyler Barber](https://github.com/devontyler).
