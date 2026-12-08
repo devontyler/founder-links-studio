@@ -4,7 +4,7 @@
   <img src="../assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="640">
 </picture>
 
-<p><a href="../README.md">Studio overview</a> · <a href="app/build.gradle">Build configuration</a> · <a href="app/src/main/AndroidManifest.xml">App manifest</a></p>
+<p align="center"><a href="../README.md">Studio overview</a> &nbsp;·&nbsp; <a href="app/build.gradle">Build configuration</a> &nbsp;·&nbsp; <a href="app/src/main/AndroidManifest.xml">App manifest</a></p>
 
 <!-- README-STUDIO:END -->
 
