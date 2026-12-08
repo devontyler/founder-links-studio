@@ -1,10 +1,11 @@
 # Public file and asset review
 
-Only this application's source, synthetic examples/tests, public documentation, dependency lockfile and Android resources belong in the public PR. `tests/public-inventory.cjs` checks the exact **33-file** inventory and checks staged Android assets byte-for-byte against the five web sources when built. It also checks for common key/token patterns and private-address URLs. Pattern scanning is a useful check, not a guarantee against every secret; source and artifact inventories require human review too.
+Only this application's source, synthetic examples/tests, public documentation, dependency lockfile and Android resources belong in the public PR. `tests/public-inventory.cjs` checks the exact **34-file** inventory and checks staged Android assets byte-for-byte against the five web sources when built. It also checks for common key/token patterns and private-address URLs. Pattern scanning is a useful check, not a guarantee against every secret; source and artifact inventories require human review too.
 
 | Public files | Purpose / rights |
 | --- | --- |
 | `.gitignore`, `LICENSE`, `README.md` | Repository hygiene, existing proposed noncommercial terms, usage/status |
+| `assets/readme/studio-cover.svg` | README cover using this app’s launcher glyph and editor colors. It is documentation artwork. |
 | `index.html`, `studio.css`, `app.js`, `core.js`, `privacy.html` | Offline app; original résumé/layout implementation and inline geometric icons, public privacy text |
 | `package.json`, `package-lock.json` | Development-only browser testing, no runtime package loading |
 | `tests/core.test.cjs`, `tests/browser.cjs`, `tests/public-inventory.cjs`, `tests/billing-ui.cjs` | Synthetic migration/security/render/export/layout/accessibility/inventory checks |

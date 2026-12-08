@@ -14,6 +14,7 @@ const expected = [
   "studio.css",
   "package.json",
   "package-lock.json",
+  "assets/readme/studio-cover.svg",
   "android/.gitignore",
   "android/README.md",
   "android/settings.gradle",

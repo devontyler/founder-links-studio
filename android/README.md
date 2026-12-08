@@ -1,4 +1,16 @@
-# Android review build
+<!-- README-STUDIO:BEGIN -->
+
+<picture>
+  <img src="../assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="640">
+</picture>
+
+<p><a href="../README.md">Studio overview</a> · <a href="app/build.gradle">Build configuration</a> · <a href="app/src/main/AndroidManifest.xml">App manifest</a></p>
+
+<!-- README-STUDIO:END -->
+
+# Founder Links Studio for Android
+
+**Android review build**
 
 Version `0.9` / code 9 bundles `index.html`, `studio.css`, `core.js`, `app.js`, and `privacy.html`. The wrapper includes official Play Billing 9.1.0, disabled by default, with buy/Restore/pending handling and locally verified signed receipts. Its transitive SDK manifest adds BILLING, INTERNET, ACCESS_NETWORK_STATE and a signature receiver permission; no location or broad storage permission is requested. WebView requests/navigation still allow only bundled assets. See [billing activation, dependencies and limitations](../docs/ANDROID-BILLING.md).
 
