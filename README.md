@@ -4,7 +4,7 @@
   <img src="assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="1120">
 </picture>
 
-<p><a href="android/README.md">Android guide</a> · <a href="privacy.html">Privacy</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="android/README.md">Android guide</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="LICENSE">License</a></p>
 
 <!-- README-STUDIO:END -->
 
