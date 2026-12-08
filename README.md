@@ -1,3 +1,13 @@
+<!-- README-STUDIO:BEGIN -->
+
+<picture>
+  <img src="assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="1120">
+</picture>
+
+<p><a href="android/README.md">Android guide</a> · <a href="privacy.html">Privacy</a> · <a href="LICENSE">License</a></p>
+
+<!-- README-STUDIO:END -->
+
 # Founder Links Studio
 
 A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Build a digital résumé with a short bio and sections for work, projects, and profiles. Preview the page and download a single HTML file to host on your own infrastructure.

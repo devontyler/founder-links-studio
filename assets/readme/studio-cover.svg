@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="280" viewBox="0 0 1120 280" role="img" aria-labelledby="title desc">
+  <title id="title">Founder Links Studio</title>
+  <desc id="desc">The Studio’s gold résumé icon beside its name on a cream page.</desc>
+  <rect width="1120" height="280" fill="#fcfaf5"/>
+  <rect x="840" width="280" height="280" fill="#171A21"/>
+  <path d="M48 40H784" stroke="#d8bd80" stroke-width="4"/>
+  <path d="M48 235H784" stroke="#777e8b"/>
+  <text x="49" y="140" fill="#171A21" font-family="Georgia, Liberation Serif, serif" font-size="73" letter-spacing="-2.2">Founder Links Studio</text>
+  <text x="51" y="186" fill="#454b56" font-family="system-ui, sans-serif" font-size="25">Build a digital résumé you can take anywhere.</text>
+  <g transform="translate(878 38) scale(4.25)">
+    <path d="M14,8h15l7,7v25h-24v-32z M29,8v8h7 M18,24h12 M18,31h12" fill="none" stroke="#E1C785" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

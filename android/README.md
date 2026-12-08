@@ -1,3 +1,13 @@
+<!-- README-STUDIO:BEGIN -->
+
+<picture>
+  <img src="../assets/readme/studio-cover.svg" alt="Founder Links Studio’s gold résumé icon and cream editorial masthead." width="640">
+</picture>
+
+<p><a href="../README.md">Studio overview</a> · <a href="app/build.gradle">Build configuration</a> · <a href="app/src/main/AndroidManifest.xml">App manifest</a></p>
+
+<!-- README-STUDIO:END -->
+
 # Founder Links Studio for Android
 
 The Android app bundles the same web editor and uses Android's document picker to import JSON and save or share exports. Website links use the browser. The manifest requests no network permission.
