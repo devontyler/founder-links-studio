@@ -1,11 +1,16 @@
-FOUNDER LINKS STUDIO — PROPOSED PERSONAL NONCOMMERCIAL LICENSE
+FOUNDER LINKS STUDIO — DEVELOPMENT-STAGE RIGHTS NOTICE
+Copyright (c) 2026 Evident Technologies LLC (existing license notice; ownership of other materials is unaffected).
+All legally protectable rights reserved.
 
-Copyright (c) 2026 Evident Technologies LLC. All rights reserved.
+STATUS: IN DEVELOPMENT. RELEASE LICENSE UNDECIDED.
 
-Subject to these terms, the copyright holder grants you a worldwide, non-exclusive, royalty-free license to use, copy, modify, and share this software and your modifications for noncommercial purposes, provided that you retain this notice and these terms with copies or substantial portions of the software.
+This notice records the rights posture for original project material. It is not an open-source license or a new software license grant. No additional permission to reproduce, modify, distribute, sublicense, commercialize, or create derivative works from protected project material is granted by this notice. Obtain separate written permission from the applicable rights holder for uses not otherwise authorized.
 
-Noncommercial purposes are uses that are not primarily intended for commercial advantage or monetary compensation. Without separate written permission, commercial uses include use for a business's promotion or operations; use on a site promoting paid services, products, or fundraising; providing the software or services based on it to clients for compensation; and offering the software as a hosted or paid service. Personal use may include a personal, noncommercial profile page. If a use is unclear, contact the copyright holder for permission.
+PROSPECTIVE POLICY ONLY. The prior personal noncommercial license is retained verbatim in docs/licensing/legacy-noncommercial-2026.txt. It was already published, including on public development branches. Nothing in this notice revokes, narrows, or supersedes rights previously granted in material under that license. New original material first made available after adoption of this policy is not granted additional rights by this notice. Previously licensed material remains subject to its applicable terms, including when incorporated in later versions.
 
-You may not sublicense the software under different terms. No trademark, logo, or brand rights are granted. Third-party materials, if added, remain subject to their own terms. The copyright holder may offer separate commercial licenses on different terms. Contact https://evidtech.com/ for commercial licensing or custom work.
+This notice does not restrict permissions under applicable law, existing licenses or agreements, or GitHub's Terms of Service, including permitted public viewing and forking. Third-party software, data, fonts, artwork, services and other materials remain governed by their own licenses and terms. No rights in third-party materials, user-owned content, or legally unprotectable material are claimed. No trademark or affiliation rights are granted.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM OR DAMAGES ARISING FROM USE OF THE SOFTWARE.
+Development snapshots and previews are not a promise of production readiness, supported availability, commercial use rights, warranties, or a particular future distribution or pricing model. Material is provided as is, without warranties to the extent permitted by applicable law.
+
+Licensing inquiries: https://devon-tyler.com/
+See DEVELOPMENT.md for the release-decision policy.

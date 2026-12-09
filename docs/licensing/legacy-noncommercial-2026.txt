@@ -1,0 +1,11 @@
+FOUNDER LINKS STUDIO — PROPOSED PERSONAL NONCOMMERCIAL LICENSE
+
+Copyright (c) 2026 Evident Technologies LLC. All rights reserved.
+
+Subject to these terms, the copyright holder grants you a worldwide, non-exclusive, royalty-free license to use, copy, modify, and share this software and your modifications for noncommercial purposes, provided that you retain this notice and these terms with copies or substantial portions of the software.
+
+Noncommercial purposes are uses that are not primarily intended for commercial advantage or monetary compensation. Without separate written permission, commercial uses include use for a business's promotion or operations; use on a site promoting paid services, products, or fundraising; providing the software or services based on it to clients for compensation; and offering the software as a hosted or paid service. Personal use may include a personal, noncommercial profile page. If a use is unclear, contact the copyright holder for permission.
+
+You may not sublicense the software under different terms. No trademark, logo, or brand rights are granted. Third-party materials, if added, remain subject to their own terms. The copyright holder may offer separate commercial licenses on different terms. Contact https://evidtech.com/ for commercial licensing or custom work.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM OR DAMAGES ARISING FROM USE OF THE SOFTWARE.
