@@ -10,6 +10,8 @@
 
 # Founder Links Studio
 
+> **Development / pre-launch.** Release model undecided. Current source and previews are for development and review; no production readiness or commercial availability is promised. See [development policy](DEVELOPMENT.md) and [rights notice](LICENSE). Existing permissions remain unaffected.
+
 A personal project by [Devon Tyler Barber](https://github.com/devontyler). I assembled a browser editor, a live preview, and a portable export so anyone can try building a link page. Build a digital résumé with a short bio and sections for work, projects, and profiles. Preview the page and download a single HTML file to host on your own infrastructure.
 
 ## Start
@@ -40,7 +42,7 @@ This is a static single-user starter, not a hosted account service. It does not 
 
 ## License and custom work
 
-See [LICENSE](LICENSE) for the proposed noncommercial terms. Commercial reuse requires separate written permission. The sample identity and links are placeholders.
+See [LICENSE](LICENSE) for the current prospective rights notice. The [previous noncommercial license](docs/licensing/legacy-noncommercial-2026.txt) is preserved verbatim and previously granted rights are unaffected. No final release model or additional license is selected. The sample identity and links are placeholders.
 
 Want a link page styled for your business or built into an existing website? [Get in touch through my personal site](https://devon-tyler.com/).
 
